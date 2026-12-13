@@ -18,11 +18,13 @@
 		433D4EEBD7969B095CE5073D /* JotAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD154EC4743EF520F13A6BC7 /* JotAppIntents.swift */; };
 		48532968D4B8B54100ED5D02 /* WatchSyncReceiver.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF92AA38B9AEB9708F5EE2BC /* WatchSyncReceiver.swift */; };
 		4B3805F1E0526890E855830C /* JotmacOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C78100132C94E6A84D2A4F9 /* JotmacOSApp.swift */; };
+		52EEF9AF405B43117A81711A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EA5E28AF94F985E349D06DEA /* Assets.xcassets */; };
 		53A4F21BAE549FAC4000B7AB /* WatchSyncSender.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7070BD82E694171A91A9C71 /* WatchSyncSender.swift */; };
 		67824CB6B3A32A2FA90603DE /* JotiOSWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8078965D274EC72B19D8E4C /* JotiOSWidgetsBundle.swift */; };
 		67DB2BE3C2F55BE091315070 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F133C315C8245FF04B9191FA /* SettingsView.swift */; };
 		6A5BEA97424E90704BB765DA /* GlobalHotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2047E149C0B65A8165A0D3E /* GlobalHotkeyManager.swift */; };
 		6DA7F1D98E47406DCA020E6D /* JotAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD154EC4743EF520F13A6BC7 /* JotAppIntents.swift */; };
+		87E85CF9E49E82672D3A41E5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EA5E28AF94F985E349D06DEA /* Assets.xcassets */; };
 		91A63B987729F93C34A77BB9 /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09EE26F5BDD682D8C25AE80B /* CaptureView.swift */; };
 		924F2BA6B6618907988AC467 /* JotWatchComplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF4916042B7F9967810AA003 /* JotWatchComplication.swift */; };
 		9D521BD30F4BFF83DC820C75 /* JotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 40928B6A3C3444A3E91FD466 /* JotCore */; };
@@ -40,6 +42,7 @@
 		DB824980DF4866D370DC20A8 /* JotiOSWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FDCF9774A3593CABA61239F6 /* JotiOSWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E2060FA4315978996E2001A7 /* JotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 1F0D85F470C4AF43D257790A /* JotCore */; };
 		EDDAE35F01F983348D2FC834 /* JotAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320D27A5408E46B77EE32420 /* JotAppModel.swift */; };
+		F790652F83535CE0F6E99927 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EA5E28AF94F985E349D06DEA /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -131,6 +134,7 @@
 		B73623E380DFE9C280071B0C /* JotiOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JotiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DF92AA38B9AEB9708F5EE2BC /* WatchSyncReceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSyncReceiver.swift; sourceTree = "<group>"; };
 		E8078965D274EC72B19D8E4C /* JotiOSWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotiOSWidgetsBundle.swift; sourceTree = "<group>"; };
+		EA5E28AF94F985E349D06DEA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		EF4916042B7F9967810AA003 /* JotWatchComplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotWatchComplication.swift; sourceTree = "<group>"; };
 		F133C315C8245FF04B9191FA /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		F2E2627B6A5300302924E3AE /* JotDeepLinkRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotDeepLinkRouter.swift; sourceTree = "<group>"; };
@@ -237,6 +241,7 @@
 		C1CF907870197FF886C6BCDD /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				EA5E28AF94F985E349D06DEA /* Assets.xcassets */,
 				09EE26F5BDD682D8C25AE80B /* CaptureView.swift */,
 				3BB020F74A24B74B00823A6A /* HistoryListView.swift */,
 				320D27A5408E46B77EE32420 /* JotAppModel.swift */,
@@ -357,6 +362,7 @@
 			buildConfigurationList = 12534403DC40EA4943E142B6 /* Build configuration list for PBXNativeTarget "JotiOS" */;
 			buildPhases = (
 				9729FA368F8C99EE9BF6987F /* Sources */,
+				EB021A8CB63C2D3EB53E4FE0 /* Resources */,
 				BE1B89C573FB6AE912AB15B5 /* Frameworks */,
 				D6F6ADD07215AE43F632AC8A /* Embed Foundation Extensions */,
 				16BBB444FD3EA5BD44748844 /* Embed Watch Content */,
@@ -380,6 +386,7 @@
 			buildConfigurationList = BC7B0EEBCFD16A0F137ACEDA /* Build configuration list for PBXNativeTarget "JotmacOS" */;
 			buildPhases = (
 				57BEE779CAD46F51B8C6E091 /* Sources */,
+				DB53F84567C9AEFCA2179CC2 /* Resources */,
 				A65EA1DCFBD5E48208A6FD7F /* Frameworks */,
 			);
 			buildRules = (
@@ -399,6 +406,7 @@
 			buildConfigurationList = F8A1428A0423F76F310FF3A0 /* Build configuration list for PBXNativeTarget "JotwatchOS" */;
 			buildPhases = (
 				0C2676113A5552DE8765C721 /* Sources */,
+				B84D7EE79DA4608FF3BC7A2B /* Resources */,
 				039960BE6D0DCD68D6608905 /* Frameworks */,
 				2CDFBB7DD225BB9EF60385AF /* Embed Foundation Extensions */,
 			);
@@ -471,6 +479,33 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B84D7EE79DA4608FF3BC7A2B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F790652F83535CE0F6E99927 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DB53F84567C9AEFCA2179CC2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				52EEF9AF405B43117A81711A /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EB021A8CB63C2D3EB53E4FE0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				87E85CF9E49E82672D3A41E5 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		0C2676113A5552DE8765C721 /* Sources */ = {
