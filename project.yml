@@ -19,8 +19,6 @@ targets:
     sources:
       - Apps/Shared
       - Apps/JotmacOS
-    entitlements:
-      path: Apps/JotmacOS/JotmacOS.entitlements
     settings:
       base:
         PRODUCT_NAME: Jot
@@ -35,8 +33,6 @@ targets:
     sources:
       - Apps/Shared
       - Apps/JotiOS
-    entitlements:
-      path: Apps/JotiOS/JotiOS.entitlements
     settings:
       base:
         PRODUCT_NAME: Jot
@@ -57,8 +53,6 @@ targets:
       - Apps/JotiOSWidgets
       - Apps/JotiOS/Intents
       - Apps/Shared/JotDeepLinkRouter.swift
-    entitlements:
-      path: Apps/JotiOSWidgets/JotiOSWidgets.entitlements
     settings:
       base:
         PRODUCT_NAME: JotiOSWidgets
@@ -73,8 +67,6 @@ targets:
     platform: watchOS
     sources:
       - Apps/JotwatchOS
-    entitlements:
-      path: Apps/JotwatchOS/JotwatchOS.entitlements
     settings:
       base:
         PRODUCT_NAME: Jot
@@ -91,8 +83,6 @@ targets:
     platform: watchOS
     sources:
       - Apps/JotwatchWidgets
-    entitlements:
-      path: Apps/JotwatchWidgets/JotwatchWidgets.entitlements
     settings:
       base:
         PRODUCT_NAME: JotwatchWidgets
