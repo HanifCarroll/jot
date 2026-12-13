@@ -1,0 +1,498 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		22041A1BDCDB89E2B3DDBE3E /* JotAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320D27A5408E46B77EE32420 /* JotAppModel.swift */; };
+		22F2570450ABA5E393FF502F /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09EE26F5BDD682D8C25AE80B /* CaptureView.swift */; };
+		4B3805F1E0526890E855830C /* JotmacOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C78100132C94E6A84D2A4F9 /* JotmacOSApp.swift */; };
+		67DB2BE3C2F55BE091315070 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F133C315C8245FF04B9191FA /* SettingsView.swift */; };
+		6A5BEA97424E90704BB765DA /* GlobalHotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2047E149C0B65A8165A0D3E /* GlobalHotkeyManager.swift */; };
+		91A63B987729F93C34A77BB9 /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09EE26F5BDD682D8C25AE80B /* CaptureView.swift */; };
+		9D521BD30F4BFF83DC820C75 /* JotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 40928B6A3C3444A3E91FD466 /* JotCore */; };
+		A61F991D53BFA0985850BBF6 /* JotiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35ED936A03EE7C7190B40FD3 /* JotiOSApp.swift */; };
+		AFC6974F0A5FFF1025B491F5 /* CapturePanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 450F8250286F0C717EF8BB9D /* CapturePanelController.swift */; };
+		AFD45F3EB07EBC7E33CC4DFC /* HistoryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BB020F74A24B74B00823A6A /* HistoryListView.swift */; };
+		B4E735409E403955D5F93156 /* HistoryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BB020F74A24B74B00823A6A /* HistoryListView.swift */; };
+		B9D8D269043C6CF1EC4AFCE3 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F133C315C8245FF04B9191FA /* SettingsView.swift */; };
+		D12AB68CBF04D603DBA5D2AA /* JotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 373BACB2AF6C24F06B3A6B58 /* JotCore */; };
+		EDDAE35F01F983348D2FC834 /* JotAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320D27A5408E46B77EE32420 /* JotAppModel.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		02A5A49709EB98A404685C00 /* JotmacOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JotmacOS.entitlements; sourceTree = "<group>"; };
+		09EE26F5BDD682D8C25AE80B /* CaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureView.swift; sourceTree = "<group>"; };
+		142174684E7534E526A447BC /* JotCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JotCore; path = Packages/JotCore; sourceTree = SOURCE_ROOT; };
+		2703111A2A2FC9DF2BDE21A9 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		2C78100132C94E6A84D2A4F9 /* JotmacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotmacOSApp.swift; sourceTree = "<group>"; };
+		320D27A5408E46B77EE32420 /* JotAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotAppModel.swift; sourceTree = "<group>"; };
+		35ED936A03EE7C7190B40FD3 /* JotiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotiOSApp.swift; sourceTree = "<group>"; };
+		3BB020F74A24B74B00823A6A /* HistoryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryListView.swift; sourceTree = "<group>"; };
+		3F7DE37EAFA515A2E30DDD34 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		450F8250286F0C717EF8BB9D /* CapturePanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturePanelController.swift; sourceTree = "<group>"; };
+		4D78637A7CB710B46F733114 /* JotiOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JotiOS.entitlements; sourceTree = "<group>"; };
+		98046C003E48651AEDE6698F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		9B5C49FAAE910C46F0E50BD2 /* JotmacOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JotmacOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2047E149C0B65A8165A0D3E /* GlobalHotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalHotkeyManager.swift; sourceTree = "<group>"; };
+		B73623E380DFE9C280071B0C /* JotiOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JotiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F133C315C8245FF04B9191FA /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A65EA1DCFBD5E48208A6FD7F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D12AB68CBF04D603DBA5D2AA /* JotCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE1B89C573FB6AE912AB15B5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9D521BD30F4BFF83DC820C75 /* JotCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6E53C37D5E2365B4F3839C63 = {
+			isa = PBXGroup;
+			children = (
+				8D98E869C0AD9587F2698E94 /* Apps */,
+				E31C898C44F3C6D2C7737837 /* Config */,
+				C0D6E39DC9E61AB97A03A598 /* Packages */,
+				CC1E4E01C7217031616028C3 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8D98E869C0AD9587F2698E94 /* Apps */ = {
+			isa = PBXGroup;
+			children = (
+				AB98737B4406ADDFAB538A21 /* JotiOS */,
+				E2278CFA420663BDFB7F04B0 /* JotmacOS */,
+				C1CF907870197FF886C6BCDD /* Shared */,
+			);
+			path = Apps;
+			sourceTree = "<group>";
+		};
+		AB98737B4406ADDFAB538A21 /* JotiOS */ = {
+			isa = PBXGroup;
+			children = (
+				3F7DE37EAFA515A2E30DDD34 /* Info.plist */,
+				4D78637A7CB710B46F733114 /* JotiOS.entitlements */,
+				35ED936A03EE7C7190B40FD3 /* JotiOSApp.swift */,
+			);
+			path = JotiOS;
+			sourceTree = "<group>";
+		};
+		C0D6E39DC9E61AB97A03A598 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				142174684E7534E526A447BC /* JotCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		C1CF907870197FF886C6BCDD /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				09EE26F5BDD682D8C25AE80B /* CaptureView.swift */,
+				3BB020F74A24B74B00823A6A /* HistoryListView.swift */,
+				320D27A5408E46B77EE32420 /* JotAppModel.swift */,
+				F133C315C8245FF04B9191FA /* SettingsView.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		CC1E4E01C7217031616028C3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B73623E380DFE9C280071B0C /* JotiOS.app */,
+				9B5C49FAAE910C46F0E50BD2 /* JotmacOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E2278CFA420663BDFB7F04B0 /* JotmacOS */ = {
+			isa = PBXGroup;
+			children = (
+				450F8250286F0C717EF8BB9D /* CapturePanelController.swift */,
+				A2047E149C0B65A8165A0D3E /* GlobalHotkeyManager.swift */,
+				98046C003E48651AEDE6698F /* Info.plist */,
+				02A5A49709EB98A404685C00 /* JotmacOS.entitlements */,
+				2C78100132C94E6A84D2A4F9 /* JotmacOSApp.swift */,
+			);
+			path = JotmacOS;
+			sourceTree = "<group>";
+		};
+		E31C898C44F3C6D2C7737837 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				2703111A2A2FC9DF2BDE21A9 /* Base.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7BC4543D8149E083476A52AF /* JotiOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 12534403DC40EA4943E142B6 /* Build configuration list for PBXNativeTarget "JotiOS" */;
+			buildPhases = (
+				9729FA368F8C99EE9BF6987F /* Sources */,
+				BE1B89C573FB6AE912AB15B5 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JotiOS;
+			packageProductDependencies = (
+				40928B6A3C3444A3E91FD466 /* JotCore */,
+			);
+			productName = JotiOS;
+			productReference = B73623E380DFE9C280071B0C /* JotiOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		DA960BC8FC8D2043341FD49E /* JotmacOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC7B0EEBCFD16A0F137ACEDA /* Build configuration list for PBXNativeTarget "JotmacOS" */;
+			buildPhases = (
+				57BEE779CAD46F51B8C6E091 /* Sources */,
+				A65EA1DCFBD5E48208A6FD7F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JotmacOS;
+			packageProductDependencies = (
+				373BACB2AF6C24F06B3A6B58 /* JotCore */,
+			);
+			productName = JotmacOS;
+			productReference = 9B5C49FAAE910C46F0E50BD2 /* JotmacOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5729D6C2EC45B150D2A5B40B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					7BC4543D8149E083476A52AF = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					DA960BC8FC8D2043341FD49E = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = A78ABDA566FE326AC6161014 /* Build configuration list for PBXProject "Jot" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 6E53C37D5E2365B4F3839C63;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F09E3B85434F2A2B3370DE82 /* XCLocalSwiftPackageReference "Packages/JotCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = CC1E4E01C7217031616028C3 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7BC4543D8149E083476A52AF /* JotiOS */,
+				DA960BC8FC8D2043341FD49E /* JotmacOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		57BEE779CAD46F51B8C6E091 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AFC6974F0A5FFF1025B491F5 /* CapturePanelController.swift in Sources */,
+				91A63B987729F93C34A77BB9 /* CaptureView.swift in Sources */,
+				6A5BEA97424E90704BB765DA /* GlobalHotkeyManager.swift in Sources */,
+				AFD45F3EB07EBC7E33CC4DFC /* HistoryListView.swift in Sources */,
+				22041A1BDCDB89E2B3DDBE3E /* JotAppModel.swift in Sources */,
+				4B3805F1E0526890E855830C /* JotmacOSApp.swift in Sources */,
+				67DB2BE3C2F55BE091315070 /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9729FA368F8C99EE9BF6987F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				22F2570450ABA5E393FF502F /* CaptureView.swift in Sources */,
+				B4E735409E403955D5F93156 /* HistoryListView.swift in Sources */,
+				EDDAE35F01F983348D2FC834 /* JotAppModel.swift in Sources */,
+				A61F991D53BFA0985850BBF6 /* JotiOSApp.swift in Sources */,
+				B9D8D269043C6CF1EC4AFCE3 /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		10812DA83C667A24F16A2E4D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2703111A2A2FC9DF2BDE21A9 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		7126A25FA268F0725CE8768C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/JotiOS/JotiOS.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Apps/JotiOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOT_BUNDLE_ID_PREFIX).ios";
+				PRODUCT_NAME = Jot;
+				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		79166FCAEA899794C1FBED0D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/JotiOS/JotiOS.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Apps/JotiOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOT_BUNDLE_ID_PREFIX).ios";
+				PRODUCT_NAME = Jot;
+				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CA37DA0826A9D41B516FD263 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/JotmacOS/JotmacOS.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Apps/JotmacOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOT_BUNDLE_ID_PREFIX).macos";
+				PRODUCT_NAME = Jot;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		D80594AAB568B0213375232C /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2703111A2A2FC9DF2BDE21A9 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		F1145334A0DDBA4D5FAA839A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/JotmacOS/JotmacOS.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Apps/JotmacOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOT_BUNDLE_ID_PREFIX).macos";
+				PRODUCT_NAME = Jot;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		12534403DC40EA4943E142B6 /* Build configuration list for PBXNativeTarget "JotiOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7126A25FA268F0725CE8768C /* Debug */,
+				79166FCAEA899794C1FBED0D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A78ABDA566FE326AC6161014 /* Build configuration list for PBXProject "Jot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				10812DA83C667A24F16A2E4D /* Debug */,
+				D80594AAB568B0213375232C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BC7B0EEBCFD16A0F137ACEDA /* Build configuration list for PBXNativeTarget "JotmacOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CA37DA0826A9D41B516FD263 /* Debug */,
+				F1145334A0DDBA4D5FAA839A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		F09E3B85434F2A2B3370DE82 /* XCLocalSwiftPackageReference "Packages/JotCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/JotCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		373BACB2AF6C24F06B3A6B58 /* JotCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = JotCore;
+		};
+		40928B6A3C3444A3E91FD466 /* JotCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = JotCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 5729D6C2EC45B150D2A5B40B /* Project object */;
+}

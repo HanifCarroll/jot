@@ -1,0 +1,60 @@
+name: Jot
+options:
+  bundleIdPrefix: $(JOT_BUNDLE_ID_PREFIX)
+  deploymentTarget:
+    macOS: "15.0"
+    iOS: "18.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+packages:
+  JotCore:
+    path: Packages/JotCore
+targets:
+  JotmacOS:
+    type: application
+    platform: macOS
+    sources:
+      - Apps/Shared
+      - Apps/JotmacOS
+    info:
+      path: Apps/JotmacOS/Info.plist
+    entitlements:
+      path: Apps/JotmacOS/JotmacOS.entitlements
+    settings:
+      base:
+        PRODUCT_NAME: Jot
+        PRODUCT_BUNDLE_IDENTIFIER: $(JOT_BUNDLE_ID_PREFIX).macos
+        INFOPLIST_FILE: Apps/JotmacOS/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Apps/JotmacOS/JotmacOS.entitlements
+    dependencies:
+      - package: JotCore
+  JotiOS:
+    type: application
+    platform: iOS
+    sources:
+      - Apps/Shared
+      - Apps/JotiOS
+    info:
+      path: Apps/JotiOS/Info.plist
+    entitlements:
+      path: Apps/JotiOS/JotiOS.entitlements
+    settings:
+      base:
+        PRODUCT_NAME: Jot
+        PRODUCT_BUNDLE_IDENTIFIER: $(JOT_BUNDLE_ID_PREFIX).ios
+        INFOPLIST_FILE: Apps/JotiOS/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Apps/JotiOS/JotiOS.entitlements
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    dependencies:
+      - package: JotCore
+schemes:
+  JotmacOS:
+    build:
+      targets:
+        JotmacOS: all
+  JotiOS:
+    build:
+      targets:
+        JotiOS: all

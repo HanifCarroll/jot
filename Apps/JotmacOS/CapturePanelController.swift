@@ -1,0 +1,58 @@
+import AppKit
+import SwiftUI
+
+@MainActor
+final class CapturePanelController {
+    private var panel: NSPanel?
+    private let model: JotAppModel
+
+    init(model: JotAppModel) {
+        self.model = model
+    }
+
+    func toggle() {
+        if let panel, panel.isVisible {
+            panel.orderOut(nil)
+        } else {
+            show()
+        }
+    }
+
+    func show() {
+        if panel == nil {
+            createPanel()
+        }
+        guard let panel else { return }
+
+        if let screen = NSScreen.main ?? NSScreen.screens.first {
+            let frame = screen.visibleFrame
+            let panelSize = panel.frame.size
+            let x = frame.midX - panelSize.width / 2
+            let y = frame.maxY - panelSize.height - 96
+            panel.setFrameOrigin(NSPoint(x: x, y: y))
+        }
+
+        NSApp.activate(ignoringOtherApps: true)
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    private func createPanel() {
+        let hostingView = NSHostingView(rootView: CaptureView(model: model, isCompact: true))
+        let newPanel = NSPanel(
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 360),
+            styleMask: [.titled, .closable, .nonactivatingPanel, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        newPanel.title = "Quick Jot"
+        newPanel.titleVisibility = .hidden
+        newPanel.titlebarAppearsTransparent = true
+        newPanel.isFloatingPanel = true
+        newPanel.level = .floating
+        newPanel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        newPanel.isMovableByWindowBackground = true
+        newPanel.hidesOnDeactivate = false
+        newPanel.contentView = hostingView
+        self.panel = newPanel
+    }
+}

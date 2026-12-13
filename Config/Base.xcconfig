@@ -1,0 +1,7 @@
+JOT_BUNDLE_ID_PREFIX = com.example.jot
+JOT_ICLOUD_CONTAINER = iCloud.$(JOT_BUNDLE_ID_PREFIX)
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+#include? "Local.xcconfig"

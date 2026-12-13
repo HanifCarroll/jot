@@ -1,0 +1,247 @@
+import Foundation
+import JotCore
+import Observation
+
+@MainActor
+@Observable
+public final class JotAppModel {
+    public private(set) var containerLocation: ContainerLocation
+    public private(set) var records: [CaptureRecord] = []
+    public private(set) var schedule: PromptSchedule?
+    public private(set) var customPrompts: [PromptItem] = []
+    public private(set) var lastSavedMessage: String?
+    public var errorMessage: String?
+
+    public var settings: JotSettings {
+        didSet {
+            saveSettings()
+        }
+    }
+
+    public let recorder = AudioRecorder()
+    public let player = AudioPlayer()
+
+    private let captureStore: CaptureStore
+    private let statusStore: StatusStore
+    private let promptStore: PromptStore
+    private let promptScheduler: PromptScheduler
+    private var refreshTimer: Timer?
+    private var toastClearTask: Task<Void, Never>?
+
+    private static let settingsDefaultsKey = "JotAppSettingsV1"
+
+    public init() {
+        let resolved: ContainerLocation
+        do {
+            resolved = try ContainerLocator.resolveContainer()
+        } catch {
+            let fallbackRoot = FileManager.default.temporaryDirectory
+                .appendingPathComponent("JotFallbackContainer", isDirectory: true)
+            try? ContainerLocator.ensureSubdirectories(at: fallbackRoot)
+            resolved = ContainerLocation(rootURL: fallbackRoot, isICloud: false, containerIdentifier: nil)
+        }
+
+        self.containerLocation = resolved
+        self.captureStore = CaptureStore(rootURL: resolved.rootURL)
+        self.statusStore = StatusStore(rootURL: resolved.rootURL)
+        self.promptStore = PromptStore(rootURL: resolved.rootURL)
+        self.promptScheduler = PromptScheduler(promptStore: self.promptStore)
+        self.settings = Self.loadSettings()
+
+        refresh()
+        startRefreshTimer()
+    }
+
+    public var activePromptSlot: ScheduledPromptSlot? {
+        schedule?.activeSlot(at: Date())
+    }
+
+    public func refresh() {
+        do {
+            let captures = try captureStore.loadAllCaptures()
+            let statuses = statusStore.loadAllStatuses()
+            records = captures.map { CaptureRecord(capture: $0, status: statuses[$0.id]) }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+
+        customPrompts = promptStore.loadCustomPrompts()
+        do {
+            schedule = try promptScheduler.ensureTodaySchedule(settings: settings)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func saveTextCapture(_ text: String, prompt: PromptItem?, slotID: String?) {
+        do {
+            let saved = try captureStore.saveTextCapture(text: text, prompt: prompt)
+            if let slotID {
+                schedule = try promptScheduler.markAnswered(slotID: slotID)
+            }
+            refresh()
+            showToast(saved.promptText != nil ? "Prompted entry saved" : "Text entry saved")
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func stopAndSaveVoiceCapture(prompt: PromptItem?, slotID: String?) {
+        do {
+            let result = try recorder.stopRecording()
+            defer {
+                try? FileManager.default.removeItem(at: result.url)
+            }
+            let saved = try captureStore.saveVoiceCapture(
+                tempAudioURL: result.url,
+                durationSeconds: result.duration,
+                prompt: prompt
+            )
+            if let slotID {
+                schedule = try promptScheduler.markAnswered(slotID: slotID)
+            }
+            refresh()
+            showToast(saved.promptText != nil ? "Prompted voice note saved" : "Voice note saved")
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func shuffleActivePrompt() {
+        guard let slot = activePromptSlot else { return }
+        do {
+            schedule = try promptScheduler.shuffle(slotID: slot.id, settings: settings)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func dismissActivePrompt() {
+        guard let slot = activePromptSlot else { return }
+        do {
+            schedule = try promptScheduler.dismiss(slotID: slot.id)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func snoozeActivePrompt(minutes: Int = 30) {
+        guard let slot = activePromptSlot else { return }
+        do {
+            schedule = try promptScheduler.snooze(slotID: slot.id, byMinutes: minutes)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func regenerateTodaySchedule() {
+        do {
+            var rng = SystemRandomNumberGenerator()
+            let fresh = promptScheduler.generateSchedule(for: Date(), settings: settings, using: &rng)
+            try promptStore.saveSchedule(fresh)
+            schedule = fresh
+            showToast("Prompt schedule refreshed")
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func togglePlayback(for record: CaptureRecord) {
+        guard let url = record.audioURL(in: captureStore) else { return }
+        do {
+            try player.togglePlayback(captureID: record.id, url: url)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func retryImport(for record: CaptureRecord) {
+        do {
+            try statusStore.clearFailedStatus(id: record.id)
+            refresh()
+            showToast("Queued for retry")
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func deleteCapture(_ record: CaptureRecord) {
+        if player.playingCaptureID == record.id {
+            player.stop()
+        }
+        do {
+            try captureStore.deleteCapture(id: record.id)
+            try statusStore.deleteStatus(id: record.id)
+            refresh()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func addCustomPrompt(text: String, language: PromptLanguage) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let item = PromptItem(
+            id: "custom-\(UUID().uuidString.lowercased())",
+            text: trimmed,
+            language: language,
+            category: "custom",
+            generatedAt: Date(),
+            source: .custom
+        )
+        var updated = customPrompts
+        updated.insert(item, at: 0)
+        do {
+            try promptStore.saveCustomPrompts(updated)
+            customPrompts = updated
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func removeCustomPrompt(id: String) {
+        let updated = customPrompts.filter { $0.id != id }
+        do {
+            try promptStore.saveCustomPrompts(updated)
+            customPrompts = updated
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func audioURL(for record: CaptureRecord) -> URL? {
+        record.audioURL(in: captureStore)
+    }
+
+    private func showToast(_ message: String) {
+        lastSavedMessage = message
+        toastClearTask?.cancel()
+        toastClearTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2.5))
+            guard !Task.isCancelled else { return }
+            self?.lastSavedMessage = nil
+        }
+    }
+
+    private func startRefreshTimer() {
+        refreshTimer?.invalidate()
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.refresh()
+            }
+        }
+    }
+
+    private func saveSettings() {
+        guard let data = try? JSONEncoder().encode(settings) else { return }
+        UserDefaults.standard.set(data, forKey: Self.settingsDefaultsKey)
+    }
+
+    private static func loadSettings() -> JotSettings {
+        guard let data = UserDefaults.standard.data(forKey: settingsDefaultsKey),
+              let decoded = try? JSONDecoder().decode(JotSettings.self, from: data) else {
+            return JotSettings()
+        }
+        return decoded
+    }
+}
