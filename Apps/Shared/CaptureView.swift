@@ -88,6 +88,14 @@ public struct CaptureView: View {
                     Spacer()
 
                     Button {
+                        model.snoozeActivePrompt(minutes: 30)
+                    } label: {
+                        Image(systemName: "clock")
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Snooze 30 minutes")
+
+                    Button {
                         model.shuffleActivePrompt()
                     } label: {
                         Image(systemName: "shuffle")

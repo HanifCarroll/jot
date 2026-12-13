@@ -10,16 +10,23 @@ public final class JotAppModel {
     public private(set) var schedule: PromptSchedule?
     public private(set) var customPrompts: [PromptItem] = []
     public private(set) var lastSavedMessage: String?
+    public private(set) var notificationPermissionGranted: Bool = false
     public var errorMessage: String?
+
+    public var onOpenCaptureRequested: ((CaptureKind) -> Void)?
 
     public var settings: JotSettings {
         didSet {
             saveSettings()
+            Task {
+                await notificationManager.syncNotifications(schedule: schedule, settings: settings)
+            }
         }
     }
 
     public let recorder = AudioRecorder()
     public let player = AudioPlayer()
+    private let notificationManager = PromptNotificationManager()
 
     private let captureStore: CaptureStore
     private let statusStore: StatusStore
@@ -48,8 +55,12 @@ public final class JotAppModel {
         self.promptScheduler = PromptScheduler(promptStore: self.promptStore)
         self.settings = Self.loadSettings()
 
+        configureNotificationManager()
         refresh()
         startRefreshTimer()
+        Task {
+            await refreshNotificationPermission()
+        }
     }
 
     public var activePromptSlot: ScheduledPromptSlot? {
@@ -70,6 +81,9 @@ public final class JotAppModel {
             schedule = try promptScheduler.ensureTodaySchedule(settings: settings)
         } catch {
             errorMessage = error.localizedDescription
+        }
+        Task {
+            await notificationManager.syncNotifications(schedule: schedule, settings: settings)
         }
     }
 
@@ -127,29 +141,64 @@ public final class JotAppModel {
 
     public func shuffleActivePrompt() {
         guard let slot = activePromptSlot else { return }
-        do {
-            schedule = try promptScheduler.shuffle(slotID: slot.id, settings: settings)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
+        shufflePrompt(slotID: slot.id)
     }
 
     public func dismissActivePrompt() {
         guard let slot = activePromptSlot else { return }
+        dismissPrompt(slotID: slot.id)
+    }
+
+    public func snoozeActivePrompt(minutes: Int = 30) {
+        guard let slot = activePromptSlot else { return }
+        snoozePrompt(slotID: slot.id, minutes: minutes)
+    }
+
+    public func shufflePrompt(slotID: String) {
         do {
-            schedule = try promptScheduler.dismiss(slotID: slot.id)
+            schedule = try promptScheduler.shuffle(slotID: slotID, settings: settings)
+            Task {
+                await notificationManager.syncNotifications(schedule: schedule, settings: settings)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    public func snoozeActivePrompt(minutes: Int = 30) {
-        guard let slot = activePromptSlot else { return }
+    public func dismissPrompt(slotID: String) {
         do {
-            schedule = try promptScheduler.snooze(slotID: slot.id, byMinutes: minutes)
+            schedule = try promptScheduler.dismiss(slotID: slotID)
+            Task {
+                await notificationManager.syncNotifications(schedule: schedule, settings: settings)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    public func snoozePrompt(slotID: String, minutes: Int = 30) {
+        do {
+            schedule = try promptScheduler.snooze(slotID: slotID, byMinutes: minutes)
+            Task {
+                await notificationManager.syncNotifications(schedule: schedule, settings: settings)
+            }
+            showToast("Snoozed for \(minutes)m")
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    public func requestNotificationPermission() {
+        Task {
+            let granted = await notificationManager.requestAuthorization()
+            notificationPermissionGranted = granted
+            await notificationManager.syncNotifications(schedule: schedule, settings: settings, force: true)
+        }
+    }
+
+    public func refreshNotificationPermission() async {
+        let status = await notificationManager.authorizationStatus()
+        notificationPermissionGranted = (status == .authorized || status == .provisional)
     }
 
     public func regenerateTodaySchedule() {
@@ -229,6 +278,22 @@ public final class JotAppModel {
 
     public func audioURL(for record: CaptureRecord) -> URL? {
         record.audioURL(in: captureStore)
+    }
+
+    private func configureNotificationManager() {
+        notificationManager.onOpenCapture = { [weak self] mode in
+            JotDeepLinkRouter.shared.open(.capture(mode: mode, autoStart: false))
+            self?.onOpenCaptureRequested?(mode)
+        }
+        notificationManager.onSnooze = { [weak self] slotID, minutes in
+            self?.snoozePrompt(slotID: slotID, minutes: minutes)
+        }
+        notificationManager.onShuffle = { [weak self] slotID in
+            self?.shufflePrompt(slotID: slotID)
+        }
+        notificationManager.onDismiss = { [weak self] slotID in
+            self?.dismissPrompt(slotID: slotID)
+        }
     }
 
     private func showToast(_ message: String) {

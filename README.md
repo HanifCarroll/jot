@@ -12,7 +12,7 @@ Most journaling apps lock your recordings and entries inside proprietary databas
 
 - **Fast capture on every Apple device:** A menu bar panel with a global hotkey (`⌘⇧J`) on macOS, a voice-first app on iPhone with Lock Screen widgets and Control Center / Action Button shortcuts, and standalone offline Apple Watch capture with Watch complications.
 - **Capture-first with lightweight history:** Browse recent captures, replay original audio, and see live import status (`Pending`, `Importing`, `Imported`, or `Failed`), while long-term reading and editing stay in your own notes system.
-- **Pluggable prompt engine:** Supports an external prompt queue (`prompts/queue.json`) with automatic fallback to a curated offline bank in English and Spanish, plus custom user prompts.
+- **Pluggable prompt engine and random notifications:** Supports an external prompt queue (`prompts/queue.json`) with automatic fallback to a curated offline bank in English and Spanish, custom user prompts, and synced local notifications with Record, Snooze, Shuffle, and Dismiss actions.
 - **Open file contract over private iCloud Drive:** Captures write locally first as standard JSON metadata and AAC `.m4a` audio, so any script or automation you run on your Mac can transcribe, import, and write status sidecars back without a custom backend server.
 
 ## Repository Layout

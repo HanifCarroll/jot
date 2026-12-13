@@ -22,4 +22,4 @@ Jot keeps the app focused on capture, lightweight recent history, inline audio p
 
 1. **Phase 1 — Core Capture and macOS/iOS Apps (Complete):** `JotCore` package, iCloud Drive container sync, macOS menu bar and global hotkey panel, iOS voice-first capture UI, recent history with playback and status badges, and unit tests.
 2. **Phase 2 — Apple Watch and System Entry Points (Complete):** watchOS standalone voice recorder, Watch complication, `WatchConnectivity` file sync, iOS Lock Screen and Home Screen widgets, and Control Center / Action Button `AppIntents`.
-3. **Phase 3 — Local Notifications and Cross-Device Prompt Sync:** Local user notifications scheduled from `prompts/schedule.json`, notification snooze/shuffle/dismiss actions, and external prompt feed automation examples.
+3. **Phase 3 — Local Notifications and Cross-Device Prompt Sync (Complete):** Local user notifications scheduled from `prompts/schedule.json`, interactive notification actions (`Record Voice`, `Write Text`, `Snooze 30m`, `Shuffle`, `Dismiss`), cross-device delivered-notification clearing, and in-app schedule preview.

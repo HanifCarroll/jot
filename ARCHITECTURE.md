@@ -23,6 +23,8 @@ Jot separates capture and prompt delivery from downstream transcription, note st
   - `CuratedPromptBank`: Built-in categorized English and Spanish prompts.
   - `PromptProvider`: Selects prompts from the external queue first (when enabled) and falls back automatically to curated and custom prompts.
   - `PromptScheduler`: Generates randomized daily slots within the configured active window while enforcing minimum spacing and no backlog accumulation.
+  - `PromptNotificationPlan`: Pure scheduler output builder translating unresolved future/snoozed slots into deterministic local notification plans and identifying resolved slots to clear across devices.
+- `Apps/Shared/PromptNotificationManager.swift`: Manages `UNUserNotificationCenter` permissions, interactive actions (`Record Voice`, `Write Text`, `Snooze 30m`, `Shuffle`, `Dismiss`), and cross-device notification cleanup.
 - `Audio/`:
   - `AudioRecorder`: Streams AAC `.m4a` audio to disk continuously with pause/resume and normalized metering.
   - `AudioPlayer`: Plays back saved voice captures inline.

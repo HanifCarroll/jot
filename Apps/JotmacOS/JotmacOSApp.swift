@@ -38,6 +38,10 @@ private final class MacAppCoordinator {
         let controller = CapturePanelController(model: appModel)
         self.panelController = controller
 
+        appModel.onOpenCaptureRequested = { _ in
+            controller.show()
+        }
+
         GlobalHotkeyManager.shared.onTrigger = {
             controller.toggle()
         }
