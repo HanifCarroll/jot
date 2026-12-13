@@ -30,5 +30,6 @@ Jot separates capture and prompt delivery from downstream transcription, note st
 ## Platform Targets
 
 - **`JotmacOS`**: Menu bar extra with a global `⌘⇧J` Carbon hotkey that toggles a floating non-activating capture panel, plus a full window for recent history, playback, and settings.
-- **`JotiOS`**: Voice-first capture tab, recent history with playback and import status badges, and prompt/storage settings.
-- **Planned (`watchOS` and system entry points)**: Phase 2 adds standalone Apple Watch capture (`WatchConnectivity`), Watch complications, Lock Screen widgets, and Action Button / Control Center AppIntents.
+- **`JotiOS`**: Voice-first capture tab, recent history with playback and import status badges, prompt/storage settings, `AppIntents` (`RecordVoiceJotIntent`, `CaptureTextJotIntent`), and a `WatchConnectivity` receiver that imports transferred Apple Watch recordings into `CaptureStore`.
+- **`JotiOSWidgets`**: Lock Screen and Home Screen widgets (`JotLockScreenWidget`) plus iOS 18 `ControlWidget` buttons (`JotVoiceControlWidget`, `JotTextControlWidget`) for Control Center, Lock Screen controls, and the Action Button.
+- **`JotwatchOS` & `JotwatchWidgets`**: Standalone offline voice recorder backed by `WatchPendingQueue` and `WCSession.transferFile`, paired with Watch face complications that launch voice recording directly.

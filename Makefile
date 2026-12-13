@@ -1,4 +1,4 @@
-.PHONY: generate test build-macos build-ios check
+.PHONY: generate test build-macos build-ios build-watchos check
 
 generate:
 	xcodegen generate
@@ -12,4 +12,7 @@ build-macos: generate
 build-ios: generate
 	xcodebuild -project Jot.xcodeproj -scheme JotiOS -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 
-check: test build-macos build-ios
+build-watchos: generate
+	xcodebuild -project Jot.xcodeproj -scheme JotwatchOS -configuration Debug -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO build
+
+check: test build-macos build-ios build-watchos

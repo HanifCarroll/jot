@@ -9,6 +9,7 @@ public struct CaptureView: View {
     @State private var textDraft: String = ""
     @State private var forceUnprompted: Bool = false
     @FocusState private var textEditorFocused: Bool
+    private var router = JotDeepLinkRouter.shared
 
     public init(model: JotAppModel, isCompact: Bool = false) {
         self.model = model
@@ -51,6 +52,12 @@ public struct CaptureView: View {
             if newValue == .text {
                 textEditorFocused = true
             }
+        }
+        .onAppear {
+            applyPendingDeepLink()
+        }
+        .onChange(of: router.pendingLink) { _, _ in
+            applyPendingDeepLink()
         }
         .alert("Notice", isPresented: Binding(
             get: { model.errorMessage != nil },
@@ -267,6 +274,27 @@ public struct CaptureView: View {
         let mins = total / 60
         let secs = total % 60
         return String(format: "%02d:%02d", mins, secs)
+    }
+
+    private func applyPendingDeepLink() {
+        guard case .capture(let targetMode, let autoStart) = router.pendingLink else {
+            return
+        }
+        _ = router.consume()
+        if model.recorder.state == .idle {
+            mode = targetMode
+        }
+        if targetMode == .text {
+            textEditorFocused = true
+        } else if autoStart && model.recorder.state == .idle {
+            Task {
+                do {
+                    try await model.recorder.startRecording()
+                } catch {
+                    model.errorMessage = error.localizedDescription
+                }
+            }
+        }
     }
 }
 

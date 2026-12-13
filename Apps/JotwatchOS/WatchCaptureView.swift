@@ -1,0 +1,137 @@
+import JotCore
+import SwiftUI
+
+struct WatchCaptureView: View {
+    @Bindable var sender: WatchSyncSender
+    @Binding var autoStartRequested: Bool
+    @State private var useUnprompted = false
+
+    private var activePrompt: PromptItem? {
+        guard !useUnprompted else { return nil }
+        return sender.syncedPrompt
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 10) {
+                if let prompt = activePrompt {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(prompt.language.displayLabel)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(Color.accentColor)
+                            Spacer()
+                            Button("Skip") {
+                                useUnprompted = true
+                            }
+                            .font(.caption2)
+                            .buttonStyle(.plain)
+                            .foregroundStyle(.secondary)
+                        }
+                        Text(prompt.text)
+                            .font(.caption)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(8)
+                    .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
+                }
+
+                Text(formatDuration(sender.recorder.elapsedSeconds))
+                    .font(.system(.title3, design: .monospaced))
+                    .foregroundStyle(sender.recorder.state == .recording ? .primary : .secondary)
+
+                HStack(spacing: 12) {
+                    if sender.recorder.state != .idle {
+                        Button(role: .destructive) {
+                            sender.recorder.discardRecording()
+                        } label: {
+                            Image(systemName: "xmark")
+                        }
+                        .buttonStyle(.bordered)
+                        .clipShape(Circle())
+                    }
+
+                    Button {
+                        handleRecordTap()
+                    } label: {
+                        ZStack {
+                            Circle()
+                                .fill(Color.red)
+                                .frame(width: 58, height: 58)
+                            if sender.recorder.state == .idle {
+                                Image(systemName: "mic.fill")
+                                    .font(.title2)
+                                    .foregroundStyle(.white)
+                            } else {
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(.white)
+                                    .frame(width: 20, height: 20)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if let toast = sender.lastSavedMessage {
+                    Text(toast)
+                        .font(.caption2)
+                        .foregroundStyle(.green)
+                } else if sender.pendingCount > 0 {
+                    Text("\(sender.pendingCount) queued for iPhone")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(.horizontal, 6)
+        }
+        .onAppear {
+            triggerAutoStartIfNeeded()
+        }
+        .onChange(of: autoStartRequested) { _, _ in
+            triggerAutoStartIfNeeded()
+        }
+        .alert("Notice", isPresented: Binding(
+            get: { sender.errorMessage != nil },
+            set: { if !$0 { sender.errorMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) { sender.errorMessage = nil }
+        } message: {
+            Text(sender.errorMessage ?? "")
+        }
+    }
+
+    private func handleRecordTap() {
+        if sender.recorder.state == .idle {
+            Task {
+                do {
+                    try await sender.recorder.startRecording()
+                } catch {
+                    sender.errorMessage = error.localizedDescription
+                }
+            }
+        } else {
+            sender.stopAndQueueRecording(prompt: activePrompt)
+            useUnprompted = false
+        }
+    }
+
+    private func triggerAutoStartIfNeeded() {
+        guard autoStartRequested else { return }
+        autoStartRequested = false
+        guard sender.recorder.state == .idle else { return }
+        Task {
+            do {
+                try await sender.recorder.startRecording()
+            } catch {
+                sender.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func formatDuration(_ seconds: TimeInterval) -> String {
+        let total = max(0, Int(seconds.rounded(.down)))
+        let mins = total / 60
+        let secs = total % 60
+        return String(format: "%02d:%02d", mins, secs)
+    }
+}

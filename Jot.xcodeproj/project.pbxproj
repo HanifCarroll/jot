@@ -7,42 +7,160 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		08AB78D2FFA516AC166E6BC4 /* WatchCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEB639BA55A9D81D17CE8E17 /* WatchCaptureView.swift */; };
+		0AE957D15DA47A8A0843CFCE /* JotDeepLinkRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2E2627B6A5300302924E3AE /* JotDeepLinkRouter.swift */; };
+		1B544540664D2EDC641ADCE4 /* JotDeepLinkRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2E2627B6A5300302924E3AE /* JotDeepLinkRouter.swift */; };
+		1C67B0C7CBD3703BD60053D0 /* JotwatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 814D50BDE7D7CE7168E9585E /* JotwatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		22041A1BDCDB89E2B3DDBE3E /* JotAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320D27A5408E46B77EE32420 /* JotAppModel.swift */; };
 		22F2570450ABA5E393FF502F /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09EE26F5BDD682D8C25AE80B /* CaptureView.swift */; };
+		263A23E67B4D6122973B2151 /* JotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 32F9D0D85ACF2770B6744BEE /* JotCore */; };
+		433D4EEBD7969B095CE5073D /* JotAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD154EC4743EF520F13A6BC7 /* JotAppIntents.swift */; };
+		48532968D4B8B54100ED5D02 /* WatchSyncReceiver.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF92AA38B9AEB9708F5EE2BC /* WatchSyncReceiver.swift */; };
 		4B3805F1E0526890E855830C /* JotmacOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C78100132C94E6A84D2A4F9 /* JotmacOSApp.swift */; };
+		53A4F21BAE549FAC4000B7AB /* WatchSyncSender.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7070BD82E694171A91A9C71 /* WatchSyncSender.swift */; };
+		67824CB6B3A32A2FA90603DE /* JotiOSWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8078965D274EC72B19D8E4C /* JotiOSWidgetsBundle.swift */; };
 		67DB2BE3C2F55BE091315070 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F133C315C8245FF04B9191FA /* SettingsView.swift */; };
 		6A5BEA97424E90704BB765DA /* GlobalHotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2047E149C0B65A8165A0D3E /* GlobalHotkeyManager.swift */; };
+		6DA7F1D98E47406DCA020E6D /* JotAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD154EC4743EF520F13A6BC7 /* JotAppIntents.swift */; };
 		91A63B987729F93C34A77BB9 /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09EE26F5BDD682D8C25AE80B /* CaptureView.swift */; };
+		924F2BA6B6618907988AC467 /* JotWatchComplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF4916042B7F9967810AA003 /* JotWatchComplication.swift */; };
 		9D521BD30F4BFF83DC820C75 /* JotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 40928B6A3C3444A3E91FD466 /* JotCore */; };
 		A61F991D53BFA0985850BBF6 /* JotiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35ED936A03EE7C7190B40FD3 /* JotiOSApp.swift */; };
 		AFC6974F0A5FFF1025B491F5 /* CapturePanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 450F8250286F0C717EF8BB9D /* CapturePanelController.swift */; };
 		AFD45F3EB07EBC7E33CC4DFC /* HistoryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BB020F74A24B74B00823A6A /* HistoryListView.swift */; };
+		B4C2CFE6E89C6034C971A64F /* JotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4372D9518BEFDDC0C62F485D /* JotCore */; };
 		B4E735409E403955D5F93156 /* HistoryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BB020F74A24B74B00823A6A /* HistoryListView.swift */; };
+		B89D07F4CBA27D68D36B410D /* JotDeepLinkRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2E2627B6A5300302924E3AE /* JotDeepLinkRouter.swift */; };
 		B9D8D269043C6CF1EC4AFCE3 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F133C315C8245FF04B9191FA /* SettingsView.swift */; };
+		CF45659A2EF4494FBA56E823 /* JotwatchOS.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 3DBD1CCC46D3AB6C11422370 /* JotwatchOS.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D12AB68CBF04D603DBA5D2AA /* JotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 373BACB2AF6C24F06B3A6B58 /* JotCore */; };
+		D6536A5074757BBD3AD1A9E7 /* JotwatchOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCE496EEF9670B007832A6F6 /* JotwatchOSApp.swift */; };
+		DB824980DF4866D370DC20A8 /* JotiOSWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FDCF9774A3593CABA61239F6 /* JotiOSWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E2060FA4315978996E2001A7 /* JotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 1F0D85F470C4AF43D257790A /* JotCore */; };
 		EDDAE35F01F983348D2FC834 /* JotAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320D27A5408E46B77EE32420 /* JotAppModel.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		09DDE0C8F5F037931C4DDD00 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5729D6C2EC45B150D2A5B40B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2EA60A176A25752610CB90A0;
+			remoteInfo = JotwatchWidgets;
+		};
+		73B87F90A1A3FB736ACB7E78 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5729D6C2EC45B150D2A5B40B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E58CC12DBB3EE1A58D796F1A;
+			remoteInfo = JotwatchOS;
+		};
+		BF2EFDFB0B7DC5A3C05E3357 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5729D6C2EC45B150D2A5B40B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 392363839E9F28482491F375;
+			remoteInfo = JotiOSWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		16BBB444FD3EA5BD44748844 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				CF45659A2EF4494FBA56E823 /* JotwatchOS.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2CDFBB7DD225BB9EF60385AF /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				1C67B0C7CBD3703BD60053D0 /* JotwatchWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D6F6ADD07215AE43F632AC8A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				DB824980DF4866D370DC20A8 /* JotiOSWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		02A5A49709EB98A404685C00 /* JotmacOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JotmacOS.entitlements; sourceTree = "<group>"; };
 		09EE26F5BDD682D8C25AE80B /* CaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureView.swift; sourceTree = "<group>"; };
 		142174684E7534E526A447BC /* JotCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JotCore; path = Packages/JotCore; sourceTree = SOURCE_ROOT; };
 		2703111A2A2FC9DF2BDE21A9 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		2AA90F1CC876D987780C35CB /* JotiOSWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JotiOSWidgets.entitlements; sourceTree = "<group>"; };
 		2C78100132C94E6A84D2A4F9 /* JotmacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotmacOSApp.swift; sourceTree = "<group>"; };
 		320D27A5408E46B77EE32420 /* JotAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotAppModel.swift; sourceTree = "<group>"; };
+		35E2C159D81026D9C930B321 /* JotwatchOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JotwatchOS.entitlements; sourceTree = "<group>"; };
 		35ED936A03EE7C7190B40FD3 /* JotiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotiOSApp.swift; sourceTree = "<group>"; };
 		3BB020F74A24B74B00823A6A /* HistoryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryListView.swift; sourceTree = "<group>"; };
+		3DBD1CCC46D3AB6C11422370 /* JotwatchOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JotwatchOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3F7DE37EAFA515A2E30DDD34 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		450F8250286F0C717EF8BB9D /* CapturePanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturePanelController.swift; sourceTree = "<group>"; };
 		4D78637A7CB710B46F733114 /* JotiOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JotiOS.entitlements; sourceTree = "<group>"; };
+		5AD4E5E5D20986C4956ABA99 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		5FD34A942E7A3CC93C637E4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		6C572338BD03C3B93CE09933 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		814D50BDE7D7CE7168E9585E /* JotwatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = JotwatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		98046C003E48651AEDE6698F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9B5C49FAAE910C46F0E50BD2 /* JotmacOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JotmacOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2047E149C0B65A8165A0D3E /* GlobalHotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalHotkeyManager.swift; sourceTree = "<group>"; };
+		AD154EC4743EF520F13A6BC7 /* JotAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotAppIntents.swift; sourceTree = "<group>"; };
+		AEB639BA55A9D81D17CE8E17 /* WatchCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchCaptureView.swift; sourceTree = "<group>"; };
+		B7070BD82E694171A91A9C71 /* WatchSyncSender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSyncSender.swift; sourceTree = "<group>"; };
 		B73623E380DFE9C280071B0C /* JotiOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JotiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DF92AA38B9AEB9708F5EE2BC /* WatchSyncReceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSyncReceiver.swift; sourceTree = "<group>"; };
+		E8078965D274EC72B19D8E4C /* JotiOSWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotiOSWidgetsBundle.swift; sourceTree = "<group>"; };
+		EF4916042B7F9967810AA003 /* JotWatchComplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotWatchComplication.swift; sourceTree = "<group>"; };
 		F133C315C8245FF04B9191FA /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F2E2627B6A5300302924E3AE /* JotDeepLinkRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotDeepLinkRouter.swift; sourceTree = "<group>"; };
+		F97647F675189D5F287F4E41 /* JotwatchWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JotwatchWidgets.entitlements; sourceTree = "<group>"; };
+		FCE496EEF9670B007832A6F6 /* JotwatchOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotwatchOSApp.swift; sourceTree = "<group>"; };
+		FDCF9774A3593CABA61239F6 /* JotiOSWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = JotiOSWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		039960BE6D0DCD68D6608905 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E2060FA4315978996E2001A7 /* JotCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0F86AA8CF8D279ADD09C4998 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B4C2CFE6E89C6034C971A64F /* JotCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		58ABC6D90B19E74697FA48E8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				263A23E67B4D6122973B2151 /* JotCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A65EA1DCFBD5E48208A6FD7F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -62,6 +180,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		3F85FDE8A890FB7650F3AFDE /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				AD154EC4743EF520F13A6BC7 /* JotAppIntents.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
 		6E53C37D5E2365B4F3839C63 = {
 			isa = PBXGroup;
 			children = (
@@ -76,7 +202,10 @@
 			isa = PBXGroup;
 			children = (
 				AB98737B4406ADDFAB538A21 /* JotiOS */,
+				D7967911B5D81E79EFA09812 /* JotiOSWidgets */,
 				E2278CFA420663BDFB7F04B0 /* JotmacOS */,
+				F1C9E2D2CC4D92A10388FC1C /* JotwatchOS */,
+				D92CB079A53985C9D209D4E3 /* JotwatchWidgets */,
 				C1CF907870197FF886C6BCDD /* Shared */,
 			);
 			path = Apps;
@@ -88,6 +217,8 @@
 				3F7DE37EAFA515A2E30DDD34 /* Info.plist */,
 				4D78637A7CB710B46F733114 /* JotiOS.entitlements */,
 				35ED936A03EE7C7190B40FD3 /* JotiOSApp.swift */,
+				DF92AA38B9AEB9708F5EE2BC /* WatchSyncReceiver.swift */,
+				3F85FDE8A890FB7650F3AFDE /* Intents */,
 			);
 			path = JotiOS;
 			sourceTree = "<group>";
@@ -106,6 +237,7 @@
 				09EE26F5BDD682D8C25AE80B /* CaptureView.swift */,
 				3BB020F74A24B74B00823A6A /* HistoryListView.swift */,
 				320D27A5408E46B77EE32420 /* JotAppModel.swift */,
+				F2E2627B6A5300302924E3AE /* JotDeepLinkRouter.swift */,
 				F133C315C8245FF04B9191FA /* SettingsView.swift */,
 			);
 			path = Shared;
@@ -115,9 +247,32 @@
 			isa = PBXGroup;
 			children = (
 				B73623E380DFE9C280071B0C /* JotiOS.app */,
+				FDCF9774A3593CABA61239F6 /* JotiOSWidgets.appex */,
 				9B5C49FAAE910C46F0E50BD2 /* JotmacOS.app */,
+				3DBD1CCC46D3AB6C11422370 /* JotwatchOS.app */,
+				814D50BDE7D7CE7168E9585E /* JotwatchWidgets.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D7967911B5D81E79EFA09812 /* JotiOSWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				6C572338BD03C3B93CE09933 /* Info.plist */,
+				2AA90F1CC876D987780C35CB /* JotiOSWidgets.entitlements */,
+				E8078965D274EC72B19D8E4C /* JotiOSWidgetsBundle.swift */,
+			);
+			path = JotiOSWidgets;
+			sourceTree = "<group>";
+		};
+		D92CB079A53985C9D209D4E3 /* JotwatchWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				5FD34A942E7A3CC93C637E4F /* Info.plist */,
+				EF4916042B7F9967810AA003 /* JotWatchComplication.swift */,
+				F97647F675189D5F287F4E41 /* JotwatchWidgets.entitlements */,
+			);
+			path = JotwatchWidgets;
 			sourceTree = "<group>";
 		};
 		E2278CFA420663BDFB7F04B0 /* JotmacOS */ = {
@@ -140,19 +295,73 @@
 			path = Config;
 			sourceTree = "<group>";
 		};
+		F1C9E2D2CC4D92A10388FC1C /* JotwatchOS */ = {
+			isa = PBXGroup;
+			children = (
+				5AD4E5E5D20986C4956ABA99 /* Info.plist */,
+				35E2C159D81026D9C930B321 /* JotwatchOS.entitlements */,
+				FCE496EEF9670B007832A6F6 /* JotwatchOSApp.swift */,
+				AEB639BA55A9D81D17CE8E17 /* WatchCaptureView.swift */,
+				B7070BD82E694171A91A9C71 /* WatchSyncSender.swift */,
+			);
+			path = JotwatchOS;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		2EA60A176A25752610CB90A0 /* JotwatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0A1F5DC075E5B6F2493B6568 /* Build configuration list for PBXNativeTarget "JotwatchWidgets" */;
+			buildPhases = (
+				805986CFB8B0CA8134D96A30 /* Sources */,
+				0F86AA8CF8D279ADD09C4998 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JotwatchWidgets;
+			packageProductDependencies = (
+				4372D9518BEFDDC0C62F485D /* JotCore */,
+			);
+			productName = JotwatchWidgets;
+			productReference = 814D50BDE7D7CE7168E9585E /* JotwatchWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		392363839E9F28482491F375 /* JotiOSWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DBED4B92D1C6283ED8433D74 /* Build configuration list for PBXNativeTarget "JotiOSWidgets" */;
+			buildPhases = (
+				B93A2B7DFCFD33573F2BC854 /* Sources */,
+				58ABC6D90B19E74697FA48E8 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JotiOSWidgets;
+			packageProductDependencies = (
+				32F9D0D85ACF2770B6744BEE /* JotCore */,
+			);
+			productName = JotiOSWidgets;
+			productReference = FDCF9774A3593CABA61239F6 /* JotiOSWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		7BC4543D8149E083476A52AF /* JotiOS */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 12534403DC40EA4943E142B6 /* Build configuration list for PBXNativeTarget "JotiOS" */;
 			buildPhases = (
 				9729FA368F8C99EE9BF6987F /* Sources */,
 				BE1B89C573FB6AE912AB15B5 /* Frameworks */,
+				D6F6ADD07215AE43F632AC8A /* Embed Foundation Extensions */,
+				16BBB444FD3EA5BD44748844 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				20CEC6256EB2184BF90B7B7B /* PBXTargetDependency */,
+				77F581079CE9BE890BEBB8FC /* PBXTargetDependency */,
 			);
 			name = JotiOS;
 			packageProductDependencies = (
@@ -181,6 +390,27 @@
 			productReference = 9B5C49FAAE910C46F0E50BD2 /* JotmacOS.app */;
 			productType = "com.apple.product-type.application";
 		};
+		E58CC12DBB3EE1A58D796F1A /* JotwatchOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F8A1428A0423F76F310FF3A0 /* Build configuration list for PBXNativeTarget "JotwatchOS" */;
+			buildPhases = (
+				0C2676113A5552DE8765C721 /* Sources */,
+				039960BE6D0DCD68D6608905 /* Frameworks */,
+				2CDFBB7DD225BB9EF60385AF /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BC8D714020E09B10B164E7E5 /* PBXTargetDependency */,
+			);
+			name = JotwatchOS;
+			packageProductDependencies = (
+				1F0D85F470C4AF43D257790A /* JotCore */,
+			);
+			productName = JotwatchOS;
+			productReference = 3DBD1CCC46D3AB6C11422370 /* JotwatchOS.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -190,11 +420,23 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					2EA60A176A25752610CB90A0 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					392363839E9F28482491F375 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
 					7BC4543D8149E083476A52AF = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					DA960BC8FC8D2043341FD49E = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					E58CC12DBB3EE1A58D796F1A = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
@@ -218,12 +460,25 @@
 			projectRoot = "";
 			targets = (
 				7BC4543D8149E083476A52AF /* JotiOS */,
+				392363839E9F28482491F375 /* JotiOSWidgets */,
 				DA960BC8FC8D2043341FD49E /* JotmacOS */,
+				E58CC12DBB3EE1A58D796F1A /* JotwatchOS */,
+				2EA60A176A25752610CB90A0 /* JotwatchWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXSourcesBuildPhase section */
+		0C2676113A5552DE8765C721 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D6536A5074757BBD3AD1A9E7 /* JotwatchOSApp.swift in Sources */,
+				08AB78D2FFA516AC166E6BC4 /* WatchCaptureView.swift in Sources */,
+				53A4F21BAE549FAC4000B7AB /* WatchSyncSender.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		57BEE779CAD46F51B8C6E091 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -233,8 +488,17 @@
 				6A5BEA97424E90704BB765DA /* GlobalHotkeyManager.swift in Sources */,
 				AFD45F3EB07EBC7E33CC4DFC /* HistoryListView.swift in Sources */,
 				22041A1BDCDB89E2B3DDBE3E /* JotAppModel.swift in Sources */,
+				B89D07F4CBA27D68D36B410D /* JotDeepLinkRouter.swift in Sources */,
 				4B3805F1E0526890E855830C /* JotmacOSApp.swift in Sources */,
 				67DB2BE3C2F55BE091315070 /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		805986CFB8B0CA8134D96A30 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				924F2BA6B6618907988AC467 /* JotWatchComplication.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -244,13 +508,44 @@
 			files = (
 				22F2570450ABA5E393FF502F /* CaptureView.swift in Sources */,
 				B4E735409E403955D5F93156 /* HistoryListView.swift in Sources */,
+				433D4EEBD7969B095CE5073D /* JotAppIntents.swift in Sources */,
 				EDDAE35F01F983348D2FC834 /* JotAppModel.swift in Sources */,
+				0AE957D15DA47A8A0843CFCE /* JotDeepLinkRouter.swift in Sources */,
 				A61F991D53BFA0985850BBF6 /* JotiOSApp.swift in Sources */,
 				B9D8D269043C6CF1EC4AFCE3 /* SettingsView.swift in Sources */,
+				48532968D4B8B54100ED5D02 /* WatchSyncReceiver.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B93A2B7DFCFD33573F2BC854 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6DA7F1D98E47406DCA020E6D /* JotAppIntents.swift in Sources */,
+				1B544540664D2EDC641ADCE4 /* JotDeepLinkRouter.swift in Sources */,
+				67824CB6B3A32A2FA90603DE /* JotiOSWidgetsBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		20CEC6256EB2184BF90B7B7B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 392363839E9F28482491F375 /* JotiOSWidgets */;
+			targetProxy = BF2EFDFB0B7DC5A3C05E3357 /* PBXContainerItemProxy */;
+		};
+		77F581079CE9BE890BEBB8FC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E58CC12DBB3EE1A58D796F1A /* JotwatchOS */;
+			targetProxy = 73B87F90A1A3FB736ACB7E78 /* PBXContainerItemProxy */;
+		};
+		BC8D714020E09B10B164E7E5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2EA60A176A25752610CB90A0 /* JotwatchWidgets */;
+			targetProxy = 09DDE0C8F5F037931C4DDD00 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		10812DA83C667A24F16A2E4D /* Debug */ = {
@@ -313,6 +608,39 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		3721A9AA49EE90AF04847365 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Apps/JotiOSWidgets/JotiOSWidgets.entitlements;
+				INFOPLIST_FILE = Apps/JotiOSWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOT_BUNDLE_ID_PREFIX).ios.widgets";
+				PRODUCT_NAME = JotiOSWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		60FA67B81F394DF54898777A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/JotwatchOS/JotwatchOS.entitlements;
+				INFOPLIST_FILE = Apps/JotwatchOS/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOT_BUNDLE_ID_PREFIX).ios.watchkitapp";
+				PRODUCT_NAME = Jot;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
 			};
 			name = Debug;
 		};
@@ -350,6 +678,60 @@
 				PRODUCT_NAME = Jot;
 				SDKROOT = iphoneos;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		9756415BDE7F6DF790327729 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Apps/JotwatchWidgets/JotwatchWidgets.entitlements;
+				INFOPLIST_FILE = Apps/JotwatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOT_BUNDLE_ID_PREFIX).ios.watchkitapp.widgets";
+				PRODUCT_NAME = JotwatchWidgets;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		A3168F4EF3735052971508E4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Apps/JotwatchWidgets/JotwatchWidgets.entitlements;
+				INFOPLIST_FILE = Apps/JotwatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOT_BUNDLE_ID_PREFIX).ios.watchkitapp.widgets";
+				PRODUCT_NAME = JotwatchWidgets;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		AA7C8A7F95682809DA18B053 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Apps/JotiOSWidgets/JotiOSWidgets.entitlements;
+				INFOPLIST_FILE = Apps/JotiOSWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOT_BUNDLE_ID_PREFIX).ios.widgets";
+				PRODUCT_NAME = JotiOSWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -424,6 +806,21 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
+		F0D1BF302697B76C0BF40236 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/JotwatchOS/JotwatchOS.entitlements;
+				INFOPLIST_FILE = Apps/JotwatchOS/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOT_BUNDLE_ID_PREFIX).ios.watchkitapp";
+				PRODUCT_NAME = Jot;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
 			};
 			name = Release;
 		};
@@ -447,6 +844,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0A1F5DC075E5B6F2493B6568 /* Build configuration list for PBXNativeTarget "JotwatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9756415BDE7F6DF790327729 /* Debug */,
+				A3168F4EF3735052971508E4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		12534403DC40EA4943E142B6 /* Build configuration list for PBXNativeTarget "JotiOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -474,6 +880,24 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		DBED4B92D1C6283ED8433D74 /* Build configuration list for PBXNativeTarget "JotiOSWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3721A9AA49EE90AF04847365 /* Debug */,
+				AA7C8A7F95682809DA18B053 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F8A1428A0423F76F310FF3A0 /* Build configuration list for PBXNativeTarget "JotwatchOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				60FA67B81F394DF54898777A /* Debug */,
+				F0D1BF302697B76C0BF40236 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -484,11 +908,23 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		1F0D85F470C4AF43D257790A /* JotCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = JotCore;
+		};
+		32F9D0D85ACF2770B6744BEE /* JotCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = JotCore;
+		};
 		373BACB2AF6C24F06B3A6B58 /* JotCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = JotCore;
 		};
 		40928B6A3C3444A3E91FD466 /* JotCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = JotCore;
+		};
+		4372D9518BEFDDC0C62F485D /* JotCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = JotCore;
 		};

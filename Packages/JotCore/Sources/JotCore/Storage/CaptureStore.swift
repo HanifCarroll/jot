@@ -100,6 +100,42 @@ public struct CaptureStore: Sendable {
         return capture
     }
 
+    @discardableResult
+    public func importTransferredCapture(_ capture: Capture, audioURL sourceAudioURL: URL) throws -> Capture {
+        let fm = FileManager.default
+        if let existing = try loadCapture(id: capture.id) {
+            return existing
+        }
+        guard fm.fileExists(atPath: sourceAudioURL.path) else {
+            throw CaptureStoreError.missingAudioFile(sourceAudioURL)
+        }
+
+        try ensureDirectory()
+        let audioFilename = capture.audioFilename ?? "\(capture.id.uuidString).m4a"
+        let destinationAudioURL = capturesDirectory.appendingPathComponent(audioFilename)
+        if fm.fileExists(atPath: destinationAudioURL.path) {
+            try fm.removeItem(at: destinationAudioURL)
+        }
+        try fm.copyItem(at: sourceAudioURL, to: destinationAudioURL)
+
+        let normalizedCapture = Capture(
+            id: capture.id,
+            kind: .voice,
+            createdAt: capture.createdAt,
+            timezone: capture.timezone,
+            device: capture.device,
+            promptID: capture.promptID,
+            promptText: capture.promptText,
+            promptLanguage: capture.promptLanguage,
+            audioFilename: audioFilename,
+            durationSeconds: capture.durationSeconds,
+            textBody: nil
+        )
+        let data = try JotJSONCodec.encodeCapture(normalizedCapture)
+        try writeAtomically(data, to: metadataURL(for: normalizedCapture.id))
+        return normalizedCapture
+    }
+
     public func loadAllCaptures() throws -> [Capture] {
         let fm = FileManager.default
         guard fm.fileExists(atPath: capturesDirectory.path) else {

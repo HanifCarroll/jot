@@ -9,8 +9,8 @@ Jot keeps the app focused on capture, lightweight recent history, inline audio p
 ## 2. Device Experience
 
 - **macOS:** Menu bar app with a configurable global hotkey (`⌘⇧J`) that opens a compact floating capture panel, alongside an optional main window for recent history, playback, and settings.
-- **iOS:** Opens voice-first with a one-tap switch to text, background and lock-screen recording, and pause/resume controls.
-- **watchOS (Phase 2):** Standalone offline voice capture via `WatchConnectivity`, Watch complications, and direct recording from prompt notifications.
+- **iOS:** Opens voice-first with a one-tap switch to text, background and lock-screen recording, pause/resume controls, Lock Screen and Home Screen widgets, and Control Center / Action Button `AppIntents`.
+- **watchOS:** Standalone offline voice capture via `WatchConnectivity`, Watch complications, and synced active prompt display.
 
 ## 3. Prompt System
 
@@ -20,6 +20,6 @@ Jot keeps the app focused on capture, lightweight recent history, inline audio p
 
 ## 4. Implementation Phases
 
-1. **Phase 1 — Core Capture and macOS/iOS Apps:** `JotCore` package, iCloud Drive container sync, macOS menu bar and global hotkey panel, iOS voice-first capture UI, recent history with playback and status badges, and unit tests.
-2. **Phase 2 — Apple Watch and System Entry Points:** watchOS standalone voice recorder, Watch complication, `WatchConnectivity` file sync, iOS Lock Screen widget, and Control Center / Action Button AppIntents.
+1. **Phase 1 — Core Capture and macOS/iOS Apps (Complete):** `JotCore` package, iCloud Drive container sync, macOS menu bar and global hotkey panel, iOS voice-first capture UI, recent history with playback and status badges, and unit tests.
+2. **Phase 2 — Apple Watch and System Entry Points (Complete):** watchOS standalone voice recorder, Watch complication, `WatchConnectivity` file sync, iOS Lock Screen and Home Screen widgets, and Control Center / Action Button `AppIntents`.
 3. **Phase 3 — Local Notifications and Cross-Device Prompt Sync:** Local user notifications scheduled from `prompts/schedule.json`, notification snooze/shuffle/dismiss actions, and external prompt feed automation examples.

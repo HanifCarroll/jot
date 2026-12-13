@@ -107,6 +107,24 @@ public final class JotAppModel {
         }
     }
 
+    public func importWatchCapture(_ capture: Capture, tempAudioURL: URL) {
+        defer {
+            try? FileManager.default.removeItem(at: tempAudioURL)
+        }
+        do {
+            let imported = try captureStore.importTransferredCapture(capture, audioURL: tempAudioURL)
+            if let promptID = imported.promptID,
+               let activeSlot = activePromptSlot,
+               activeSlot.prompt.id == promptID {
+                schedule = try promptScheduler.markAnswered(slotID: activeSlot.id, at: imported.createdAt)
+            }
+            refresh()
+            showToast("Apple Watch voice note synced")
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     public func shuffleActivePrompt() {
         guard let slot = activePromptSlot else { return }
         do {

@@ -4,6 +4,7 @@ options:
   deploymentTarget:
     macOS: "15.0"
     iOS: "18.0"
+    watchOS: "11.0"
   createIntermediateGroups: true
 configFiles:
   Debug: Config/Base.xcconfig
@@ -49,6 +50,68 @@ targets:
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
     dependencies:
       - package: JotCore
+      - target: JotiOSWidgets
+        embed: true
+      - target: JotwatchOS
+        embed: true
+  JotiOSWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Apps/JotiOSWidgets
+      - Apps/JotiOS/Intents
+      - Apps/Shared/JotDeepLinkRouter.swift
+    info:
+      path: Apps/JotiOSWidgets/Info.plist
+    entitlements:
+      path: Apps/JotiOSWidgets/JotiOSWidgets.entitlements
+    settings:
+      base:
+        PRODUCT_NAME: JotiOSWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: $(JOT_BUNDLE_ID_PREFIX).ios.widgets
+        INFOPLIST_FILE: Apps/JotiOSWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Apps/JotiOSWidgets/JotiOSWidgets.entitlements
+        SKIP_INSTALL: YES
+    dependencies:
+      - package: JotCore
+  JotwatchOS:
+    type: application
+    platform: watchOS
+    sources:
+      - Apps/JotwatchOS
+    info:
+      path: Apps/JotwatchOS/Info.plist
+    entitlements:
+      path: Apps/JotwatchOS/JotwatchOS.entitlements
+    settings:
+      base:
+        PRODUCT_NAME: Jot
+        PRODUCT_BUNDLE_IDENTIFIER: $(JOT_BUNDLE_ID_PREFIX).ios.watchkitapp
+        INFOPLIST_FILE: Apps/JotwatchOS/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Apps/JotwatchOS/JotwatchOS.entitlements
+        SKIP_INSTALL: YES
+    dependencies:
+      - package: JotCore
+      - target: JotwatchWidgets
+        embed: true
+  JotwatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - Apps/JotwatchWidgets
+    info:
+      path: Apps/JotwatchWidgets/Info.plist
+    entitlements:
+      path: Apps/JotwatchWidgets/JotwatchWidgets.entitlements
+    settings:
+      base:
+        PRODUCT_NAME: JotwatchWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: $(JOT_BUNDLE_ID_PREFIX).ios.watchkitapp.widgets
+        INFOPLIST_FILE: Apps/JotwatchWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Apps/JotwatchWidgets/JotwatchWidgets.entitlements
+        SKIP_INSTALL: YES
+    dependencies:
+      - package: JotCore
 schemes:
   JotmacOS:
     build:
@@ -58,3 +121,7 @@ schemes:
     build:
       targets:
         JotiOS: all
+  JotwatchOS:
+    build:
+      targets:
+        JotwatchOS: all

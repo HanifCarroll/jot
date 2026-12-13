@@ -73,9 +73,13 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
 
         stopAndCleanupRecorder()
 
-        #if os(iOS) || os(watchOS)
+        #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playAndRecord, mode: .spokenAudio, options: [.defaultToSpeaker, .allowBluetooth])
+        try session.setActive(true)
+        #elseif os(watchOS)
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playAndRecord, mode: .spokenAudio)
         try session.setActive(true)
         #endif
 
