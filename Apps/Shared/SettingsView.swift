@@ -76,26 +76,6 @@ public struct SettingsView: View {
                 }
             }
 
-            if let slots = model.schedule?.slots, !slots.isEmpty {
-                Section("Today's Scheduled Prompts") {
-                    ForEach(slots) { slot in
-                        HStack(alignment: .top, spacing: 10) {
-                            Text(formatSlotTime(slot.effectiveFireDate))
-                                .font(.caption.monospaced())
-                                .foregroundStyle(.secondary)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(slot.prompt.text)
-                                    .font(.caption)
-                                    .lineLimit(2)
-                                Text(slotStatusLabel(slot))
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                }
-            }
-
             Section("Custom Prompts") {
                 HStack {
                     TextField("Add a custom prompt...", text: $newPromptText)
@@ -154,25 +134,5 @@ public struct SettingsView: View {
     private func formatHour(_ hour: Int) -> String {
         let clamped = max(0, min(23, hour))
         return String(format: "%02d:00", clamped)
-    }
-
-    private func formatSlotTime(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        formatter.dateStyle = .none
-        return formatter.string(from: date)
-    }
-
-    private func slotStatusLabel(_ slot: ScheduledPromptSlot) -> String {
-        if slot.answeredAt != nil {
-            return "Answered"
-        }
-        if slot.dismissedAt != nil {
-            return "Dismissed"
-        }
-        if let snoozed = slot.snoozedUntil, snoozed > slot.scheduledAt {
-            return "Snoozed until \(formatSlotTime(snoozed))"
-        }
-        return slot.effectiveFireDate <= Date() ? "Active / Delivered" : "Scheduled"
     }
 }
