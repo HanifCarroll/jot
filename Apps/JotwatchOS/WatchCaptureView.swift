@@ -40,7 +40,13 @@ struct WatchCaptureView: View {
                     .font(.system(.title3, design: .monospaced))
                     .foregroundStyle(sender.recorder.state == .recording ? .primary : .secondary)
 
-                HStack(spacing: 12) {
+                if sender.recorder.state == .paused {
+                    Text("Paused")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+
+                HStack(spacing: 8) {
                     if sender.recorder.state != .idle {
                         Button(role: .destructive) {
                             sender.recorder.discardRecording()
@@ -49,6 +55,7 @@ struct WatchCaptureView: View {
                         }
                         .buttonStyle(.bordered)
                         .clipShape(Circle())
+                        .accessibilityLabel("Discard recording")
                     }
 
                     Button {
@@ -57,7 +64,7 @@ struct WatchCaptureView: View {
                         ZStack {
                             Circle()
                                 .fill(Color.red)
-                                .frame(width: 58, height: 58)
+                                .frame(width: 54, height: 54)
                             if sender.recorder.state == .idle {
                                 Image(systemName: "mic.fill")
                                     .font(.title2)
@@ -65,11 +72,27 @@ struct WatchCaptureView: View {
                             } else {
                                 RoundedRectangle(cornerRadius: 4)
                                     .fill(.white)
-                                    .frame(width: 20, height: 20)
+                                    .frame(width: 18, height: 18)
                             }
                         }
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(sender.recorder.state == .idle ? "Start recording" : "Stop and save")
+
+                    if sender.recorder.state != .idle {
+                        Button {
+                            if sender.recorder.state == .recording {
+                                sender.recorder.pauseRecording()
+                            } else {
+                                sender.recorder.resumeRecording()
+                            }
+                        } label: {
+                            Image(systemName: sender.recorder.state == .recording ? "pause.fill" : "play.fill")
+                        }
+                        .buttonStyle(.bordered)
+                        .clipShape(Circle())
+                        .accessibilityLabel(sender.recorder.state == .recording ? "Pause recording" : "Resume recording")
+                    }
                 }
 
                 if let toast = sender.lastSavedMessage {
