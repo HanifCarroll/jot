@@ -3,6 +3,7 @@ import ActivityKit
 import AVFoundation
 import Foundation
 import os
+import UIKit
 import WidgetKit
 
 public enum JotBackgroundRecordingError: Error, LocalizedError {
@@ -37,7 +38,9 @@ public final class JotBackgroundRecordingController {
         let activitiesEnabled = ActivityAuthorizationInfo().areActivitiesEnabled
         let permission = AVAudioApplication.shared.recordPermission.rawValue
         let stateBefore = recorder.state.rawValue
-        trace("startRecording enter bundle=\(bundleID) ext=\(ext) activitiesEnabled=\(activitiesEnabled) micPerm=\(permission) stateBefore=\(stateBefore) requireLA=\(requireLiveActivity)")
+        let protectedData = UIApplication.shared.isProtectedDataAvailable
+        let appState = UIApplication.shared.applicationState.rawValue
+        trace("startRecording enter bundle=\(bundleID) ext=\(ext) activitiesEnabled=\(activitiesEnabled) micPerm=\(permission) stateBefore=\(stateBefore) requireLA=\(requireLiveActivity) protectedData=\(protectedData) appState=\(appState)")
 
         guard ext != "appex" else {
             trace("ERROR running in appex")
@@ -58,14 +61,20 @@ public final class JotBackgroundRecordingController {
         do {
             try await recorder.startRecording(allowMixingWithOthers: requireLiveActivity)
             let session = AVAudioSession.sharedInstance()
-            trace("AudioRecorder started stateAfter=\(recorder.state.rawValue) otherAudio=\(session.isOtherAudioPlaying) inputAvail=\(session.isInputAvailable) cat=\(session.category.rawValue)")
+            let inputs = session.currentRoute.inputs.map(\.portType.rawValue).joined(separator: ",")
+            trace("AudioRecorder started stateAfter=\(recorder.state.rawValue) \(recorder.lastStartDiagnostics) inputs=\(inputs) otherAudio=\(session.isOtherAudioPlaying) inputAvail=\(session.isInputAvailable) cat=\(session.category.rawValue)")
         } catch {
             let nsErr = error as NSError
             let session = AVAudioSession.sharedInstance()
-            trace("AudioRecorder start failed domain=\(nsErr.domain) code=\(nsErr.code) msg=\(error.localizedDescription) otherAudio=\(session.isOtherAudioPlaying) inputAvail=\(session.isInputAvailable) cat=\(session.category.rawValue)")
+            let inputs = session.currentRoute.inputs.map(\.portType.rawValue).joined(separator: ",")
+            let protectedDataAfter = UIApplication.shared.isProtectedDataAvailable
+            let appStateAfter = UIApplication.shared.applicationState.rawValue
+            trace("AudioRecorder start failed domain=\(nsErr.domain) code=\(nsErr.code) msg=\(error.localizedDescription) \(recorder.lastStartDiagnostics) inputs=\(inputs) protectedData=\(protectedDataAfter) appState=\(appStateAfter) otherAudio=\(session.isOtherAudioPlaying) inputAvail=\(session.isInputAvailable) cat=\(session.category.rawValue)")
             await RecordingLiveActivityManager.shared.end()
             reloadWidgetsAndControls()
-            onError?(error.localizedDescription)
+            if !requireLiveActivity {
+                onError?(error.localizedDescription)
+            }
             throw error
         }
 

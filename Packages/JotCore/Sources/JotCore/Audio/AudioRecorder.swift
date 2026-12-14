@@ -31,6 +31,7 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
     public private(set) var state: RecorderState = .idle
     public private(set) var elapsedSeconds: TimeInterval = 0
     public private(set) var normalizedPower: Float = 0
+    public private(set) var lastStartDiagnostics: String = ""
 
     private var recorder: AVAudioRecorder?
     private var currentFileURL: URL?
@@ -84,14 +85,20 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
             stopAndCleanupRecorder()
         }
 
+        lastStartDiagnostics = ""
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
+        let hasBluetoothHFP = session.availableInputs?.contains { $0.portType == .bluetoothHFP } ?? false
+        var baseOptions: AVAudioSession.CategoryOptions = [.defaultToSpeaker]
+        if hasBluetoothHFP {
+            baseOptions.insert(.allowBluetoothHFP)
+        }
         if allowMixingWithOthers {
-            try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothHFP])
+            try session.setCategory(.playAndRecord, mode: .default, options: baseOptions.union(.mixWithOthers))
             try session.setActive(true)
         } else {
             do {
-                try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
+                try session.setCategory(.playAndRecord, mode: .default, options: baseOptions)
                 try session.setActive(true)
             } catch {
                 let nsError = error as NSError
@@ -99,7 +106,7 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
                       nsError.code == AVAudioSession.ErrorCode.cannotInterruptOthers.rawValue else {
                     throw error
                 }
-                try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothHFP])
+                try session.setCategory(.playAndRecord, mode: .default, options: baseOptions.union(.mixWithOthers))
                 try session.setActive(true)
             }
         }
@@ -121,11 +128,30 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
         ]
 
-        let newRecorder = try AVAudioRecorder(url: tempURL, settings: settings)
+        var newRecorder = try AVAudioRecorder(url: tempURL, settings: settings)
         newRecorder.delegate = self
         newRecorder.isMeteringEnabled = true
 
-        guard newRecorder.prepareToRecord(), newRecorder.record() else {
+        var prepared = newRecorder.prepareToRecord()
+        var started = prepared && newRecorder.record()
+
+        #if os(iOS)
+        if !started && hasBluetoothHFP {
+            newRecorder.stop()
+            try? session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker])
+            try? session.setActive(true)
+            newRecorder = try AVAudioRecorder(url: tempURL, settings: settings)
+            newRecorder.delegate = self
+            newRecorder.isMeteringEnabled = true
+            prepared = newRecorder.prepareToRecord()
+            started = prepared && newRecorder.record()
+        }
+        lastStartDiagnostics = "prepared=\(prepared) started=\(started) btHFP=\(hasBluetoothHFP)"
+        #else
+        lastStartDiagnostics = "prepared=\(prepared) started=\(started)"
+        #endif
+
+        guard started else {
             try? FileManager.default.removeItem(at: tempURL)
             deactivateSessionIfNeeded()
             throw AudioRecorderError.failedToStart

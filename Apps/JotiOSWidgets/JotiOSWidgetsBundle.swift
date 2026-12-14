@@ -64,16 +64,17 @@ private struct JotLockScreenWidgetView: View {
     var body: some View {
         switch family {
         case .accessoryCircular:
-            Button(intent: RecordVoiceJotIntent()) {
-                ZStack {
-                    AccessoryWidgetBackground()
+            ZStack {
+                AccessoryWidgetBackground()
+                Button(intent: RecordVoiceJotIntent()) {
                     Image(systemName: "mic.fill")
                         .font(.title3.weight(.semibold))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Circle())
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .contentShape(Circle())
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
+            .widgetURL(JotDeepLink.capture(mode: .voice, autoStart: true).url)
 
         case .accessoryRectangular:
             Button(intent: RecordVoiceJotIntent()) {
@@ -93,6 +94,7 @@ private struct JotLockScreenWidgetView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .widgetURL(JotDeepLink.capture(mode: .voice, autoStart: true).url)
 
         case .accessoryInline:
             Label("Record Jot", systemImage: "mic.fill")

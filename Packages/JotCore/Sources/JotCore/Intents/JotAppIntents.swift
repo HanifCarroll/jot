@@ -6,22 +6,31 @@ public struct JotCoreIntentsPackage: AppIntentsPackage {
     public init() {}
 }
 
-public struct RecordVoiceJotIntent: AudioRecordingIntent, LiveActivityIntent {
+public struct RecordVoiceJotIntent: AudioRecordingIntent, LiveActivityIntent, ForegroundContinuableIntent {
     public static let title: LocalizedStringResource = "Record Voice Jot"
     @available(iOS 26.0, *)
-    public static var supportedModes: IntentModes { .background }
+    public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
     @available(iOS 27.0, *)
     public static var allowedExecutionTargets: IntentExecutionTargets { .main }
     public static let description = IntentDescription("Starts or stops recording a voice journal entry from the Lock Screen.")
     public static let openAppWhenRun: Bool = false
-    public static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
+    public static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     public init() {}
 
     @MainActor
     public func perform() async throws -> some IntentResult {
-        try await JotBackgroundRecordingController.shared.toggleBackgroundRecording()
-        return .result()
+        do {
+            try await JotBackgroundRecordingController.shared.toggleBackgroundRecording()
+            return .result()
+        } catch {
+            if #available(iOS 26.0, *), systemContext.currentMode.canContinueInForeground {
+                JotDeepLinkRouter.shared.open(.capture(mode: .voice, autoStart: true))
+                try await continueInForeground(alwaysConfirm: false)
+                return .result()
+            }
+            throw error
+        }
     }
 }
 
