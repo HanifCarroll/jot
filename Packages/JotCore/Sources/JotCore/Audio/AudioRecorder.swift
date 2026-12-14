@@ -74,18 +74,35 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
         #endif
     }
 
-    public func startRecording() async throws {
+    public func startRecording(allowMixingWithOthers: Bool = false) async throws {
         let granted = await requestPermission()
         guard granted else {
             throw AudioRecorderError.permissionDenied
         }
 
-        stopAndCleanupRecorder()
+        if recorder != nil || state != .idle {
+            stopAndCleanupRecorder()
+        }
 
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.record, mode: .default, options: [.allowBluetoothHFP])
-        try session.setActive(true)
+        if allowMixingWithOthers {
+            try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothHFP])
+            try session.setActive(true)
+        } else {
+            do {
+                try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
+                try session.setActive(true)
+            } catch {
+                let nsError = error as NSError
+                guard nsError.domain == NSOSStatusErrorDomain,
+                      nsError.code == AVAudioSession.ErrorCode.cannotInterruptOthers.rawValue else {
+                    throw error
+                }
+                try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothHFP])
+                try session.setActive(true)
+            }
+        }
         #elseif os(watchOS)
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playAndRecord, mode: .spokenAudio)
@@ -109,6 +126,8 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
         newRecorder.isMeteringEnabled = true
 
         guard newRecorder.prepareToRecord(), newRecorder.record() else {
+            try? FileManager.default.removeItem(at: tempURL)
+            deactivateSessionIfNeeded()
             throw AudioRecorderError.failedToStart
         }
 

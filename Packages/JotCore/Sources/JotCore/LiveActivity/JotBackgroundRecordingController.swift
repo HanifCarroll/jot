@@ -56,11 +56,13 @@ public final class JotBackgroundRecordingController {
         }
 
         do {
-            try await recorder.startRecording()
-            trace("AudioRecorder started stateAfter=\(recorder.state.rawValue)")
+            try await recorder.startRecording(allowMixingWithOthers: requireLiveActivity)
+            let session = AVAudioSession.sharedInstance()
+            trace("AudioRecorder started stateAfter=\(recorder.state.rawValue) otherAudio=\(session.isOtherAudioPlaying) inputAvail=\(session.isInputAvailable) cat=\(session.category.rawValue)")
         } catch {
             let nsErr = error as NSError
-            trace("AudioRecorder start failed domain=\(nsErr.domain) code=\(nsErr.code) msg=\(error.localizedDescription)")
+            let session = AVAudioSession.sharedInstance()
+            trace("AudioRecorder start failed domain=\(nsErr.domain) code=\(nsErr.code) msg=\(error.localizedDescription) otherAudio=\(session.isOtherAudioPlaying) inputAvail=\(session.isInputAvailable) cat=\(session.category.rawValue)")
             await RecordingLiveActivityManager.shared.end()
             reloadWidgetsAndControls()
             onError?(error.localizedDescription)
