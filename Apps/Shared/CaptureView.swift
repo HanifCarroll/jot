@@ -8,6 +8,7 @@ public struct CaptureView: View {
     @State private var mode: CaptureKind = .voice
     @State private var textDraft: String = ""
     @State private var forceUnprompted: Bool = false
+    @State private var selectedPrompt: PromptItem?
     @FocusState private var textEditorFocused: Bool
     private var router = JotDeepLinkRouter.shared
 
@@ -17,36 +18,58 @@ public struct CaptureView: View {
     }
 
     private var pinnedSlot: ScheduledPromptSlot? {
-        guard !forceUnprompted else { return nil }
+        guard !forceUnprompted, selectedPrompt == nil else { return nil }
         return model.activePromptSlot
     }
 
+    private var activePromptSelection: (prompt: PromptItem, slotID: String?)? {
+        if let selectedPrompt {
+            return (selectedPrompt, nil)
+        }
+        if let slot = pinnedSlot {
+            return (slot.prompt, slot.id)
+        }
+        return nil
+    }
+
     public var body: some View {
-        VStack(spacing: isCompact ? 14 : 20) {
-            promptSection
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: isCompact ? 14 : 20) {
+                    Color.clear
+                        .frame(height: 0)
+                        .id("capture-top")
 
-            Picker("Capture Mode", selection: $mode) {
-                Label("Voice", systemImage: "mic.fill").tag(CaptureKind.voice)
-                Label("Text", systemImage: "text.alignleft").tag(CaptureKind.text)
-            }
-            .pickerStyle(.segmented)
-            .disabled(model.recorder.state != .idle)
+                    promptSection
 
-            if mode == .voice {
-                voiceCaptureArea
-            } else {
-                textCaptureArea
-            }
+                    Picker("Capture Mode", selection: $mode) {
+                        Label("Voice", systemImage: "mic.fill").tag(CaptureKind.voice)
+                        Label("Text", systemImage: "text.alignleft").tag(CaptureKind.text)
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(model.recorder.state != .idle)
 
-            if let toast = model.lastSavedMessage {
-                Label(toast, systemImage: "checkmark.circle.fill")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(.green)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    if mode == .voice {
+                        voiceCaptureArea
+                    } else {
+                        textCaptureArea
+                    }
+
+                    if let toast = model.lastSavedMessage {
+                        Label(toast, systemImage: "checkmark.circle.fill")
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(.green)
+                            .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    }
+
+                    if model.recorder.state == .idle && !model.browseablePrompts.isEmpty {
+                        promptsListSection(proxy: proxy)
+                    }
+                }
+                .padding(isCompact ? 16 : 24)
+                .frame(maxWidth: .infinity, alignment: .top)
             }
         }
-        .padding(isCompact ? 16 : 24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .animation(.easeInOut(duration: 0.2), value: model.lastSavedMessage)
         .onChange(of: mode) { _, newValue in
             if newValue == .text {
@@ -71,7 +94,39 @@ public struct CaptureView: View {
 
     @ViewBuilder
     private var promptSection: some View {
-        if let slot = pinnedSlot {
+        if let selected = selectedPrompt {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Text(selected.language.displayLabel)
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.accentColor.opacity(0.15), in: Capsule())
+                        .foregroundStyle(Color.accentColor)
+
+                    Text(selected.category.capitalized)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Spacer()
+
+                    Button("Clear") {
+                        selectedPrompt = nil
+                    }
+                    .font(.caption)
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(.secondary)
+                    .disabled(model.recorder.state != .idle)
+                }
+
+                Text(selected.text)
+                    .font(isCompact ? .callout.weight(.medium) : .title3.weight(.medium))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+        } else if let slot = pinnedSlot {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Text(slot.prompt.language.displayLabel)
@@ -135,9 +190,7 @@ public struct CaptureView: View {
     }
 
     private var voiceCaptureArea: some View {
-        VStack(spacing: isCompact ? 16 : 24) {
-            Spacer(minLength: 4)
-
+        VStack(spacing: isCompact ? 16 : 22) {
             Text(formatDuration(model.recorder.elapsedSeconds))
                 .font(.system(size: isCompact ? 34 : 44, weight: .light, design: .monospaced))
                 .foregroundStyle(model.recorder.state == .recording ? .primary : .secondary)
@@ -205,8 +258,82 @@ public struct CaptureView: View {
             Text(voiceHintText)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, isCompact ? 4 : 10)
+    }
 
-            Spacer(minLength: 4)
+    @ViewBuilder
+    private func promptsListSection(proxy: ScrollViewProxy) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Divider()
+                .padding(.vertical, 2)
+
+            HStack {
+                Text("Prompts")
+                    .font(.headline)
+                Spacer()
+                Text("Tap to respond")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            LazyVStack(spacing: 8) {
+                ForEach(model.browseablePrompts) { item in
+                    let isSelected = selectedPrompt?.id == item.id
+                    Button {
+                        if isSelected {
+                            selectedPrompt = nil
+                        } else {
+                            selectedPrompt = item
+                            forceUnprompted = false
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                proxy.scrollTo("capture-top", anchor: .top)
+                            }
+                        }
+                    } label: {
+                        HStack(alignment: .top, spacing: 10) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack(spacing: 6) {
+                                    Text(item.language.displayLabel)
+                                        .font(.caption2.weight(.semibold))
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(Color.accentColor.opacity(0.15), in: Capsule())
+                                        .foregroundStyle(Color.accentColor)
+
+                                    Text(item.category.capitalized)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+
+                                Text(item.text)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.primary)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+
+                            Spacer(minLength: 8)
+
+                            Image(systemName: isSelected ? "checkmark.circle.fill" : "mic.circle")
+                                .font(.title3)
+                                .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                                .padding(.top, 2)
+                        }
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            isSelected ? Color.accentColor.opacity(0.12) : Color.secondary.opacity(0.08),
+                            in: RoundedRectangle(cornerRadius: 12)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .strokeBorder(isSelected ? Color.accentColor.opacity(0.45) : Color.clear, lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
     }
 
@@ -264,16 +391,18 @@ public struct CaptureView: View {
                 }
             }
         } else {
-            let slot = pinnedSlot
-            model.stopAndSaveVoiceCapture(prompt: slot?.prompt, slotID: slot?.id)
+            let selection = activePromptSelection
+            model.stopAndSaveVoiceCapture(prompt: selection?.prompt, slotID: selection?.slotID)
+            selectedPrompt = nil
             forceUnprompted = false
         }
     }
 
     private func submitText() {
-        let slot = pinnedSlot
-        model.saveTextCapture(textDraft, prompt: slot?.prompt, slotID: slot?.id)
+        let selection = activePromptSelection
+        model.saveTextCapture(textDraft, prompt: selection?.prompt, slotID: selection?.slotID)
         textDraft = ""
+        selectedPrompt = nil
         forceUnprompted = false
     }
 

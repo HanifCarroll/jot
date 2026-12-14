@@ -9,6 +9,7 @@ public final class JotAppModel {
     public private(set) var records: [CaptureRecord] = []
     public private(set) var schedule: PromptSchedule?
     public private(set) var customPrompts: [PromptItem] = []
+    public private(set) var browseablePrompts: [PromptItem] = []
     public private(set) var lastSavedMessage: String?
     public private(set) var notificationPermissionGranted: Bool = false
     public var errorMessage: String?
@@ -18,6 +19,7 @@ public final class JotAppModel {
     public var settings: JotSettings {
         didSet {
             saveSettings()
+            refreshBrowseablePrompts()
             Task {
                 await notificationManager.syncNotifications(schedule: schedule, settings: settings)
             }
@@ -82,6 +84,7 @@ public final class JotAppModel {
         } catch {
             errorMessage = error.localizedDescription
         }
+        refreshBrowseablePrompts()
         Task {
             await notificationManager.syncNotifications(schedule: schedule, settings: settings)
         }
@@ -207,6 +210,7 @@ public final class JotAppModel {
             let fresh = promptScheduler.generateSchedule(for: Date(), settings: settings, using: &rng)
             try promptStore.saveSchedule(fresh)
             schedule = fresh
+            refreshBrowseablePrompts()
             showToast("Prompt schedule refreshed")
         } catch {
             errorMessage = error.localizedDescription
@@ -261,6 +265,7 @@ public final class JotAppModel {
         do {
             try promptStore.saveCustomPrompts(updated)
             customPrompts = updated
+            refreshBrowseablePrompts()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -271,6 +276,7 @@ public final class JotAppModel {
         do {
             try promptStore.saveCustomPrompts(updated)
             customPrompts = updated
+            refreshBrowseablePrompts()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -278,6 +284,33 @@ public final class JotAppModel {
 
     public func audioURL(for record: CaptureRecord) -> URL? {
         record.audioURL(in: captureStore)
+    }
+
+    private func refreshBrowseablePrompts() {
+        let now = Date()
+        var reservedIDs = Set(
+            (schedule?.slots ?? [])
+                .filter { !$0.isResolved && $0.effectiveFireDate > now }
+                .map(\.prompt.id)
+        )
+        if let activeID = activePromptSlot?.prompt.id {
+            reservedIDs.insert(activeID)
+        }
+
+        let answeredIDs = Set(records.compactMap { $0.capture.promptID })
+        var list = promptScheduler.provider.browseablePrompts(
+            settings: settings,
+            excludingIDs: reservedIDs.union(answeredIDs)
+        )
+        if list.isEmpty {
+            list = promptScheduler.provider.browseablePrompts(
+                settings: settings,
+                excludingIDs: reservedIDs
+            )
+        }
+        if list != browseablePrompts {
+            browseablePrompts = list
+        }
     }
 
     private func configureNotificationManager() {

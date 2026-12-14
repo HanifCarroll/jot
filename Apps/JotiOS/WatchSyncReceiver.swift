@@ -16,7 +16,7 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
         }
     }
 
-    func syncActivePromptToWatch(_ prompt: PromptItem?) {
+    func syncPromptsToWatch(activePrompt: PromptItem?, browseablePrompts: [PromptItem]) {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
         guard session.activationState == .activated,
@@ -26,10 +26,15 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
         }
 
         var context: [String: Any] = [:]
-        if let prompt,
-           let data = try? JotJSONCodec.encode(prompt),
+        if let activePrompt,
+           let data = try? JotJSONCodec.encode(activePrompt),
            let json = String(data: data, encoding: .utf8) {
             context["active_prompt_json"] = json
+        }
+        let limited = Array(browseablePrompts.prefix(15))
+        if let data = try? JotJSONCodec.encode(limited),
+           let json = String(data: data, encoding: .utf8) {
+            context["browseable_prompts_json"] = json
         }
         try? session.updateApplicationContext(context)
     }
@@ -38,7 +43,16 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
         _ session: WCSession,
         activationDidCompleteWith activationState: WCSessionActivationState,
         error: Error?
-    ) {}
+    ) {
+        guard activationState == .activated else { return }
+        Task { @MainActor [weak self] in
+            guard let self, let model = self.model else { return }
+            self.syncPromptsToWatch(
+                activePrompt: model.activePromptSlot?.prompt,
+                browseablePrompts: model.browseablePrompts
+            )
+        }
+    }
 
     nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}
 

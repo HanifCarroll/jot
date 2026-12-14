@@ -5,36 +5,50 @@ struct WatchCaptureView: View {
     @Bindable var sender: WatchSyncSender
     @Binding var autoStartRequested: Bool
     @State private var useUnprompted = false
+    @State private var selectedPrompt: PromptItem?
 
     private var activePrompt: PromptItem? {
+        if let selectedPrompt {
+            return selectedPrompt
+        }
         guard !useUnprompted else { return nil }
         return sender.syncedPrompt
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 10) {
-                if let prompt = activePrompt {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(prompt.language.displayLabel)
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(Color.accentColor)
-                            Spacer()
-                            Button("Skip") {
-                                useUnprompted = true
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 10) {
+                    Color.clear
+                        .frame(height: 0)
+                        .id("watch-top")
+
+                    if let prompt = activePrompt {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text(prompt.language.displayLabel)
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(Color.accentColor)
+                                Spacer()
+                                Button(selectedPrompt != nil ? "Clear" : "Skip") {
+                                    if selectedPrompt != nil {
+                                        selectedPrompt = nil
+                                    } else {
+                                        useUnprompted = true
+                                    }
+                                }
+                                .font(.caption2)
+                                .buttonStyle(.plain)
+                                .foregroundStyle(.secondary)
+                                .disabled(sender.recorder.state != .idle)
                             }
-                            .font(.caption2)
-                            .buttonStyle(.plain)
-                            .foregroundStyle(.secondary)
+                            Text(prompt.text)
+                                .font(.caption)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        Text(prompt.text)
-                            .font(.caption)
-                            .fixedSize(horizontal: false, vertical: true)
+                        .padding(8)
+                        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
                     }
-                    .padding(8)
-                    .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
-                }
 
                 Text(formatDuration(sender.recorder.elapsedSeconds))
                     .font(.system(.title3, design: .monospaced))
@@ -104,8 +118,51 @@ struct WatchCaptureView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
+
+                if sender.recorder.state == .idle && !sender.browseablePrompts.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Prompts")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 4)
+
+                        ForEach(sender.browseablePrompts) { item in
+                            let isSelected = selectedPrompt?.id == item.id
+                            Button {
+                                if isSelected {
+                                    selectedPrompt = nil
+                                } else {
+                                    selectedPrompt = item
+                                    useUnprompted = false
+                                    withAnimation(.easeInOut(duration: 0.2)) {
+                                        proxy.scrollTo("watch-top", anchor: .top)
+                                    }
+                                }
+                            } label: {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(item.language.displayLabel)
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(Color.accentColor)
+                                    Text(item.text)
+                                        .font(.caption2)
+                                        .foregroundStyle(.primary)
+                                        .multilineTextAlignment(.leading)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(8)
+                                .background(
+                                    isSelected ? Color.accentColor.opacity(0.22) : Color.secondary.opacity(0.16),
+                                    in: RoundedRectangle(cornerRadius: 10)
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
             }
             .padding(.horizontal, 6)
+        }
         }
         .onAppear {
             triggerAutoStartIfNeeded()
@@ -134,6 +191,7 @@ struct WatchCaptureView: View {
             }
         } else {
             sender.stopAndQueueRecording(prompt: activePrompt)
+            selectedPrompt = nil
             useUnprompted = false
         }
     }

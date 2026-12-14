@@ -66,10 +66,22 @@ struct JotiOSApp: App {
                 }
             }
             .onAppear {
-                watchReceiver.syncActivePromptToWatch(model.activePromptSlot?.prompt)
+                watchReceiver.syncPromptsToWatch(
+                    activePrompt: model.activePromptSlot?.prompt,
+                    browseablePrompts: model.browseablePrompts
+                )
             }
             .onChange(of: model.activePromptSlot?.prompt) { _, newPrompt in
-                watchReceiver.syncActivePromptToWatch(newPrompt)
+                watchReceiver.syncPromptsToWatch(
+                    activePrompt: newPrompt,
+                    browseablePrompts: model.browseablePrompts
+                )
+            }
+            .onChange(of: model.browseablePrompts) { _, newPrompts in
+                watchReceiver.syncPromptsToWatch(
+                    activePrompt: model.activePromptSlot?.prompt,
+                    browseablePrompts: newPrompts
+                )
             }
         }
     }

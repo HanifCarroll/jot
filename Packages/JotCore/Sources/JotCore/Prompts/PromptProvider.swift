@@ -31,6 +31,28 @@ public struct PromptProvider: Sendable {
         return filter(combined, settings: settings, excludingIDs: [], applyCategoryFilter: false)
     }
 
+    public func browseablePrompts(
+        settings: JotSettings,
+        excludingIDs: Set<String> = []
+    ) -> [PromptItem] {
+        let externalPrompts = settings.promptMode == .externalFirst
+            ? filter(promptStore.loadExternalQueue()?.prompts ?? [], settings: settings, excludingIDs: excludingIDs, applyCategoryFilter: false)
+            : []
+        let customAndCurated = filter(
+            promptStore.loadCustomPrompts() + CuratedPromptBank.all,
+            settings: settings,
+            excludingIDs: excludingIDs,
+            applyCategoryFilter: true
+        )
+
+        var seenIDs = Set<String>()
+        var result: [PromptItem] = []
+        for item in externalPrompts + customAndCurated where seenIDs.insert(item.id).inserted {
+            result.append(item)
+        }
+        return result
+    }
+
     public func randomPrompt(
         settings: JotSettings,
         excludingIDs: Set<String> = []

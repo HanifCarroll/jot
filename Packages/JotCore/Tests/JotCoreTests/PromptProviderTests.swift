@@ -64,4 +64,41 @@ final class PromptProviderTests: XCTestCase {
         XCTAssertTrue(pool.allSatisfy { $0.language == .en })
         XCTAssertTrue(pool.filter { $0.source == .curated }.allSatisfy { $0.category == "reflection" })
     }
+
+    func testBrowseablePromptsCombinesExternalCustomAndCuratedAndExcludesReservedIDs() throws {
+        let external = [
+            PromptItem(id: "ext-1", text: "External EN", language: .en, category: "life", source: .external),
+            PromptItem(id: "ext-2", text: "External ES", language: .es, category: "life", source: .external),
+            PromptItem(id: "dup-1", text: "External Duplicate", language: .en, category: "life", source: .external)
+        ]
+        try promptStore.saveExternalQueue(PromptQueue(prompts: external))
+
+        let custom = [
+            PromptItem(id: "custom-1", text: "Custom Question", language: .en, category: "custom", source: .custom),
+            PromptItem(id: "dup-1", text: "Custom Duplicate", language: .en, category: "custom", source: .custom)
+        ]
+        try promptStore.saveCustomPrompts(custom)
+
+        let settings = JotSettings(
+            promptMode: .externalFirst,
+            languagePreference: .englishOnly,
+            enabledCategories: ["reflection"]
+        )
+        let reserved: Set<String> = ["ext-1", "curated-en-01"]
+        let prompts = provider.browseablePrompts(settings: settings, excludingIDs: reserved)
+
+        XCTAssertEqual(prompts.first?.id, "dup-1")
+        XCTAssertEqual(prompts.first?.source, .external)
+        XCTAssertEqual(prompts.filter { $0.id == "dup-1" }.count, 1)
+        XCTAssertTrue(prompts.contains(where: { $0.id == "custom-1" }))
+        XCTAssertTrue(prompts.contains(where: { $0.id == "curated-en-02" }))
+        XCTAssertFalse(prompts.contains(where: { $0.id == "ext-2" }))
+        XCTAssertFalse(prompts.contains(where: { reserved.contains($0.id) }))
+        XCTAssertTrue(prompts.filter { $0.source == .curated }.allSatisfy { $0.category == "reflection" })
+
+        let curatedOnly = JotSettings(promptMode: .curatedOnly, languagePreference: .mixedEnglishSpanish)
+        let curatedOnlyPrompts = provider.browseablePrompts(settings: curatedOnly)
+        XCTAssertFalse(curatedOnlyPrompts.contains(where: { $0.source == .external }))
+        XCTAssertTrue(curatedOnlyPrompts.contains(where: { $0.id == "custom-1" }))
+    }
 }

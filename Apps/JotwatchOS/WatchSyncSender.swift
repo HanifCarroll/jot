@@ -8,6 +8,7 @@ import WatchConnectivity
 final class WatchSyncSender: NSObject, WCSessionDelegate {
     private(set) var pendingCount: Int = 0
     private(set) var syncedPrompt: PromptItem?
+    private(set) var browseablePrompts: [PromptItem] = Array(CuratedPromptBank.all.prefix(15))
     private(set) var lastSavedMessage: String?
     var errorMessage: String?
 
@@ -22,7 +23,10 @@ final class WatchSyncSender: NSObject, WCSessionDelegate {
             let session = WCSession.default
             session.delegate = self
             session.activate()
-            decodePrompt(from: session.receivedApplicationContext)
+            decodeContext(
+                activePromptJSON: session.receivedApplicationContext["active_prompt_json"] as? String,
+                browseablePromptsJSON: session.receivedApplicationContext["browseable_prompts_json"] as? String
+            )
         }
     }
 
@@ -37,8 +41,11 @@ final class WatchSyncSender: NSObject, WCSessionDelegate {
                 durationSeconds: result.duration,
                 prompt: prompt
             )
-            if prompt != nil {
-                syncedPrompt = nil
+            if let prompt {
+                if syncedPrompt?.id == prompt.id {
+                    syncedPrompt = nil
+                }
+                browseablePrompts.removeAll { $0.id == prompt.id }
             }
             pendingCount = queue.listPending().count
             sendPendingItem(capture: queued.capture, audioURL: queued.audioURL)
@@ -78,14 +85,20 @@ final class WatchSyncSender: NSObject, WCSessionDelegate {
         WCSession.default.transferFile(audioURL, metadata: metadata)
     }
 
-    private func decodePrompt(from context: [String: Any]) {
-        guard let json = context["active_prompt_json"] as? String,
-              let data = json.data(using: .utf8),
-              let prompt = try? JotJSONCodec.decode(PromptItem.self, from: data) else {
+    private func decodeContext(activePromptJSON: String?, browseablePromptsJSON: String?) {
+        if let activePromptJSON,
+           let data = activePromptJSON.data(using: .utf8),
+           let prompt = try? JotJSONCodec.decode(PromptItem.self, from: data) {
+            syncedPrompt = prompt
+        } else {
             syncedPrompt = nil
-            return
         }
-        syncedPrompt = prompt
+
+        if let browseablePromptsJSON,
+           let data = browseablePromptsJSON.data(using: .utf8),
+           let items = try? JotJSONCodec.decode([PromptItem].self, from: data) {
+            browseablePrompts = items
+        }
     }
 
     private func showToast(_ message: String) {
@@ -112,13 +125,10 @@ final class WatchSyncSender: NSObject, WCSessionDelegate {
         _ session: WCSession,
         didReceiveApplicationContext applicationContext: [String: Any]
     ) {
-        let json = applicationContext["active_prompt_json"] as? String
+        let activeJSON = applicationContext["active_prompt_json"] as? String
+        let listJSON = applicationContext["browseable_prompts_json"] as? String
         Task { @MainActor [weak self] in
-            if let json {
-                self?.decodePrompt(from: ["active_prompt_json": json])
-            } else {
-                self?.syncedPrompt = nil
-            }
+            self?.decodeContext(activePromptJSON: activeJSON, browseablePromptsJSON: listJSON)
         }
     }
 
