@@ -17,11 +17,13 @@
 	<key>CFBundleShortVersionString</key>
 	<string>0.1.0</string>
 	<key>CFBundleVersion</key>
-	<string>5</string>
+	<string>6</string>
 	<key>JotICloudContainerIdentifier</key>
 	<string>$(JOT_ICLOUD_CONTAINER)</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>LSUIElement</key>
+	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Jot records your voice journal entries and saves them privately to your iCloud Drive container.</string>
 	<key>NSUbiquitousContainers</key>
