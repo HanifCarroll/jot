@@ -121,15 +121,6 @@ private struct HistoryRow: View {
                         .foregroundStyle(.blue)
                 }
 
-                if let checkCount = record.status?.needsAudioCheckCount, checkCount > 0 {
-                    Label("\(checkCount) audio check", systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption2.weight(.medium))
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(Color.orange.opacity(0.15), in: Capsule())
-                        .foregroundStyle(.orange)
-                }
-
                 Spacer()
 
                 if record.effectiveState == .failed {
