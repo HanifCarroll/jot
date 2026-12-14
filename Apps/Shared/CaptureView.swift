@@ -75,6 +75,11 @@ public struct CaptureView: View {
                 textEditorFocused = true
             }
         }
+        .onChange(of: model.recorder.state) { _, newState in
+            if newState == .recording {
+                mode = .voice
+            }
+        }
         .onAppear {
             applyPendingDeepLink()
         }
@@ -408,7 +413,10 @@ public struct CaptureView: View {
             return
         }
         _ = router.consume()
-        if model.recorder.state == .idle {
+        if model.engagedPromptSlotID == nil {
+            selectedPrompt = nil
+        }
+        if targetMode == .voice || model.recorder.state == .idle {
             mode = targetMode
         }
         if targetMode == .text {

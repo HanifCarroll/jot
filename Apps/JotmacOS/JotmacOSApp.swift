@@ -43,7 +43,7 @@ private final class MacAppCoordinator {
         }
 
         GlobalHotkeyManager.shared.onTrigger = {
-            controller.toggle()
+            controller.triggerHotkey()
         }
         GlobalHotkeyManager.shared.registerDefaultHotKey()
     }

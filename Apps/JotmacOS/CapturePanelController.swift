@@ -12,9 +12,42 @@ final class CapturePanelController {
 
     func toggle() {
         if let panel, panel.isVisible {
-            panel.orderOut(nil)
+            if model.recorder.state == .idle {
+                panel.orderOut(nil)
+            } else {
+                show()
+            }
         } else {
             show()
+        }
+    }
+
+    func triggerHotkey() {
+        if let panel, panel.isVisible {
+            if model.recorder.state == .idle {
+                panel.orderOut(nil)
+            } else {
+                show()
+            }
+            return
+        }
+
+        if model.recorder.state == .idle {
+            model.clearEngagedPromptSlot()
+            JotDeepLinkRouter.shared.open(.capture(mode: .voice, autoStart: false))
+        }
+        show()
+
+        if model.recorder.state == .idle {
+            let captureModel = model
+            Task { @MainActor in
+                guard captureModel.recorder.state == .idle else { return }
+                do {
+                    try await captureModel.recorder.startRecording()
+                } catch {
+                    captureModel.errorMessage = error.localizedDescription
+                }
+            }
         }
     }
 
