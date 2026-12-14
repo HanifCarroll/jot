@@ -86,36 +86,6 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
         }
 
         lastStartDiagnostics = ""
-        #if os(iOS)
-        let session = AVAudioSession.sharedInstance()
-        let hasBluetoothHFP = session.availableInputs?.contains { $0.portType == .bluetoothHFP } ?? false
-        var baseOptions: AVAudioSession.CategoryOptions = [.defaultToSpeaker]
-        if hasBluetoothHFP {
-            baseOptions.insert(.allowBluetoothHFP)
-        }
-        if allowMixingWithOthers {
-            try session.setCategory(.playAndRecord, mode: .default, options: baseOptions.union(.mixWithOthers))
-            try session.setActive(true)
-        } else {
-            do {
-                try session.setCategory(.playAndRecord, mode: .default, options: baseOptions)
-                try session.setActive(true)
-            } catch {
-                let nsError = error as NSError
-                guard nsError.domain == NSOSStatusErrorDomain,
-                      nsError.code == AVAudioSession.ErrorCode.cannotInterruptOthers.rawValue else {
-                    throw error
-                }
-                try session.setCategory(.playAndRecord, mode: .default, options: baseOptions.union(.mixWithOthers))
-                try session.setActive(true)
-            }
-        }
-        #elseif os(watchOS)
-        let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playAndRecord, mode: .spokenAudio)
-        try session.setActive(true)
-        #endif
-
         let tempURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("jot-rec-\(UUID().uuidString)")
             .appendingPathExtension("m4a")
@@ -128,34 +98,98 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
         ]
 
-        var newRecorder = try AVAudioRecorder(url: tempURL, settings: settings)
-        newRecorder.delegate = self
-        newRecorder.isMeteringEnabled = true
-
-        var prepared = newRecorder.prepareToRecord()
-        var started = prepared && newRecorder.record()
-
+        let newRecorder: AVAudioRecorder
         #if os(iOS)
-        if !started && hasBluetoothHFP {
-            newRecorder.stop()
-            try? session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker])
-            try? session.setActive(true)
-            newRecorder = try AVAudioRecorder(url: tempURL, settings: settings)
-            newRecorder.delegate = self
-            newRecorder.isMeteringEnabled = true
-            prepared = newRecorder.prepareToRecord()
-            started = prepared && newRecorder.record()
+        let session = AVAudioSession.sharedInstance()
+        let hasBluetoothHFP = session.availableInputs?.contains { $0.portType == .bluetoothHFP } ?? false
+        var baseOptions: AVAudioSession.CategoryOptions = [.defaultToSpeaker]
+        if hasBluetoothHFP {
+            baseOptions.insert(.allowBluetoothHFP)
         }
-        lastStartDiagnostics = "prepared=\(prepared) started=\(started) btHFP=\(hasBluetoothHFP)"
+
+        let retryDelaysMs = [150, 300, 500]
+        var attempts = 0
+        var prepared = false
+        var started = false
+        var finalRecorder: AVAudioRecorder?
+
+        for attempt in 1...4 {
+            attempts = attempt
+            if attempt > 1 {
+                let delayMs = retryDelaysMs[attempt - 2]
+                try await Task.sleep(for: .milliseconds(delayMs))
+            }
+
+            if attempt == 1 {
+                if allowMixingWithOthers {
+                    try session.setCategory(.playAndRecord, mode: .default, options: baseOptions.union(.mixWithOthers))
+                    try session.setActive(true)
+                } else {
+                    do {
+                        try session.setCategory(.playAndRecord, mode: .default, options: baseOptions)
+                        try session.setActive(true)
+                    } catch {
+                        let nsError = error as NSError
+                        guard nsError.domain == NSOSStatusErrorDomain,
+                              nsError.code == AVAudioSession.ErrorCode.cannotInterruptOthers.rawValue else {
+                            throw error
+                        }
+                        try session.setCategory(.playAndRecord, mode: .default, options: baseOptions.union(.mixWithOthers))
+                        try session.setActive(true)
+                    }
+                }
+            } else {
+                try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker])
+                if session.currentRoute.inputs.isEmpty,
+                   let builtIn = session.availableInputs?.first(where: { $0.portType == .builtInMic }) {
+                    try? session.setPreferredInput(builtIn)
+                }
+                try session.setActive(true)
+            }
+
+            let candidate = try AVAudioRecorder(url: tempURL, settings: settings)
+            candidate.delegate = self
+            candidate.isMeteringEnabled = true
+
+            prepared = candidate.prepareToRecord()
+            started = prepared && candidate.record()
+            if started {
+                finalRecorder = candidate
+                break
+            }
+            candidate.stop()
+            try? session.setActive(false, options: .notifyOthersOnDeactivation)
+        }
+
+        lastStartDiagnostics = "attempts=\(attempts) prepared=\(prepared) started=\(started) btHFP=\(hasBluetoothHFP)"
+        guard let activeRecorder = finalRecorder else {
+            try? FileManager.default.removeItem(at: tempURL)
+            deactivateSessionIfNeeded()
+            throw AudioRecorderError.failedToStart
+        }
+        newRecorder = activeRecorder
         #else
-        lastStartDiagnostics = "prepared=\(prepared) started=\(started)"
+        #if os(watchOS)
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playAndRecord, mode: .spokenAudio)
+        try session.setActive(true)
         #endif
+
+        let candidate = try AVAudioRecorder(url: tempURL, settings: settings)
+        candidate.delegate = self
+        candidate.isMeteringEnabled = true
+
+        let prepared = candidate.prepareToRecord()
+        let started = prepared && candidate.record()
+        lastStartDiagnostics = "prepared=\(prepared) started=\(started)"
 
         guard started else {
             try? FileManager.default.removeItem(at: tempURL)
             deactivateSessionIfNeeded()
             throw AudioRecorderError.failedToStart
         }
+        newRecorder = candidate
+        #endif
 
         recorder = newRecorder
         currentFileURL = tempURL

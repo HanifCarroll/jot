@@ -25,8 +25,8 @@ public struct RecordVoiceJotIntent: AudioRecordingIntent, LiveActivityIntent, Fo
             return .result()
         } catch {
             if #available(iOS 26.0, *), systemContext.currentMode.canContinueInForeground {
-                JotDeepLinkRouter.shared.open(.capture(mode: .voice, autoStart: true))
                 try await continueInForeground(alwaysConfirm: false)
+                JotDeepLinkRouter.shared.open(.capture(mode: .voice, autoStart: true))
                 return .result()
             }
             throw error
