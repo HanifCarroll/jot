@@ -1,4 +1,5 @@
 import AppKit
+import JotCore
 import SwiftUI
 
 @MainActor

@@ -29,7 +29,11 @@ public final class JotAppModel {
 
     public static let shared = JotAppModel()
 
+    #if os(iOS)
+    public let recorder: AudioRecorder = JotBackgroundRecordingController.shared.recorder
+    #else
     public let recorder = AudioRecorder()
+    #endif
     public let player = AudioPlayer()
     private let notificationManager = PromptNotificationManager()
 
@@ -57,6 +61,9 @@ public final class JotAppModel {
         self.settings = Self.loadSettings()
 
         configureNotificationManager()
+        #if os(iOS)
+        configureBackgroundRecordingController()
+        #endif
         startRefreshTimer()
         self.containerResolutionTask = Task { [weak self] in
             await self?.resolveContainerAndRefresh()
@@ -222,61 +229,56 @@ public final class JotAppModel {
     }
 
     public func startVoiceRecording(promptText: String? = nil) async throws {
-        try await recorder.startRecording()
         #if os(iOS)
-        await RecordingLiveActivityManager.shared.start(
+        try await JotBackgroundRecordingController.shared.startRecording(
             promptText: promptText ?? engagedPromptSlot?.prompt.text,
-            startedAt: Date()
+            requireLiveActivity: false
         )
+        #else
+        try await recorder.startRecording()
         #endif
     }
 
     public func pauseVoiceRecording() {
-        recorder.pauseRecording()
         #if os(iOS)
-        let elapsed = recorder.elapsedSeconds
-        Task {
-            await RecordingLiveActivityManager.shared.update(
-                isPaused: true,
-                startedAt: Date(),
-                accumulatedSeconds: elapsed
-            )
-        }
+        JotBackgroundRecordingController.shared.pauseRecording()
+        #else
+        recorder.pauseRecording()
         #endif
     }
 
     public func resumeVoiceRecording() {
-        recorder.resumeRecording()
         #if os(iOS)
-        let elapsed = recorder.elapsedSeconds
-        Task {
-            await RecordingLiveActivityManager.shared.update(
-                isPaused: false,
-                startedAt: Date().addingTimeInterval(-elapsed),
-                accumulatedSeconds: elapsed
-            )
-        }
+        JotBackgroundRecordingController.shared.resumeRecording()
+        #else
+        recorder.resumeRecording()
         #endif
     }
 
     public func discardVoiceRecording() {
-        recorder.discardRecording()
         #if os(iOS)
-        Task {
-            await RecordingLiveActivityManager.shared.end()
-        }
+        JotBackgroundRecordingController.shared.discardRecording()
+        #else
+        recorder.discardRecording()
         #endif
     }
 
     public func togglePauseVoiceRecording() {
+        #if os(iOS)
+        JotBackgroundRecordingController.shared.togglePauseRecording()
+        #else
         if recorder.state == .recording {
             pauseVoiceRecording()
         } else if recorder.state == .paused {
             resumeVoiceRecording()
         }
+        #endif
     }
 
     public func toggleBackgroundVoiceRecording() async throws {
+        #if os(iOS)
+        try await JotBackgroundRecordingController.shared.toggleBackgroundRecording()
+        #else
         if recorder.state == .idle {
             clearEngagedPromptSlot()
             try await startVoiceRecording(promptText: nil)
@@ -286,6 +288,7 @@ public final class JotAppModel {
                 slotID: engagedPromptSlot?.id
             )
         }
+        #endif
     }
 
     public func saveTextCapture(_ text: String, prompt: PromptItem?, slotID: String?) {
@@ -315,14 +318,14 @@ public final class JotAppModel {
     }
 
     public func stopAndSaveVoiceCaptureAsync(prompt: PromptItem?, slotID: String?) async {
+        #if os(iOS)
+        await JotBackgroundRecordingController.shared.stopAndSave(prompt: prompt, slotID: slotID)
+        #else
         do {
             let result = try recorder.stopRecording()
             defer {
                 try? FileManager.default.removeItem(at: result.url)
             }
-            #if os(iOS)
-            await RecordingLiveActivityManager.shared.end()
-            #endif
             await ensureContainerResolved()
             let saved = try captureStore.saveVoiceCapture(
                 tempAudioURL: result.url,
@@ -338,12 +341,41 @@ public final class JotAppModel {
             await refreshAsync()
             showToast(saved.promptText != nil ? "Prompted voice note saved" : "Voice note saved")
         } catch {
-            #if os(iOS)
-            await RecordingLiveActivityManager.shared.end()
-            #endif
             errorMessage = error.localizedDescription
         }
+        #endif
     }
+
+    #if os(iOS)
+    private func configureBackgroundRecordingController() {
+        let controller = JotBackgroundRecordingController.shared
+        controller.onWillStartUnpromptedRecording = { [weak self] in
+            self?.clearEngagedPromptSlot()
+        }
+        controller.onResolveActivePrompt = { [weak self] in
+            (self?.engagedPromptSlot?.prompt, self?.engagedPromptSlot?.id)
+        }
+        controller.onDidSaveCapture = { [weak self] saved, slotID in
+            guard let self else { return }
+            await self.ensureContainerResolved()
+            if let slotID {
+                do {
+                    self.schedule = try self.promptScheduler.markAnswered(slotID: slotID)
+                } catch {
+                    self.errorMessage = error.localizedDescription
+                }
+                if slotID == self.engagedPromptSlotID {
+                    self.engagedPromptSlotID = nil
+                }
+            }
+            await self.refreshAsync()
+            self.showToast(saved.promptText != nil ? "Prompted voice note saved" : "Voice note saved")
+        }
+        controller.onError = { [weak self] message in
+            self?.errorMessage = message
+        }
+    }
+    #endif
 
     public func importWatchCapture(_ capture: Capture, tempAudioURL: URL) {
         defer {

@@ -44,10 +44,19 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
 
     public func requestPermission() async -> Bool {
         #if os(iOS) || os(watchOS)
-        return await withCheckedContinuation { continuation in
-            AVAudioApplication.requestRecordPermission { granted in
-                continuation.resume(returning: granted)
+        switch AVAudioApplication.shared.recordPermission {
+        case .granted:
+            return true
+        case .denied:
+            return false
+        case .undetermined:
+            return await withCheckedContinuation { continuation in
+                AVAudioApplication.requestRecordPermission { granted in
+                    continuation.resume(returning: granted)
+                }
             }
+        @unknown default:
+            return false
         }
         #elseif os(macOS)
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
@@ -75,7 +84,7 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
 
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playAndRecord, mode: .spokenAudio, options: [.defaultToSpeaker, .allowBluetooth])
+        try session.setCategory(.record, mode: .default, options: [.allowBluetoothHFP])
         try session.setActive(true)
         #elseif os(watchOS)
         let session = AVAudioSession.sharedInstance()

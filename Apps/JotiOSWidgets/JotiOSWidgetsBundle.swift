@@ -4,6 +4,12 @@ import JotCore
 import SwiftUI
 import WidgetKit
 
+struct JotiOSWidgetsIntentsPackage: AppIntentsPackage {
+    static var includedPackages: [any AppIntentsPackage.Type] {
+        [JotCoreIntentsPackage.self]
+    }
+}
+
 @main
 struct JotiOSWidgetsBundle: WidgetBundle {
     var body: some Widget {
@@ -58,16 +64,16 @@ private struct JotLockScreenWidgetView: View {
     var body: some View {
         switch family {
         case .accessoryCircular:
-            ZStack {
-                AccessoryWidgetBackground()
-                Button(intent: RecordVoiceJotIntent()) {
+            Button(intent: RecordVoiceJotIntent()) {
+                ZStack {
+                    AccessoryWidgetBackground()
                     Image(systemName: "mic.fill")
                         .font(.title3.weight(.semibold))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Circle())
             }
+            .buttonStyle(.plain)
 
         case .accessoryRectangular:
             Button(intent: RecordVoiceJotIntent()) {

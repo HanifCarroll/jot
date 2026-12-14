@@ -1,17 +1,27 @@
 #if os(iOS)
 import ActivityKit
 import Foundation
-import JotCore
+
+public enum RecordingLiveActivityError: Error, LocalizedError {
+    case disabled
+
+    public var errorDescription: String? {
+        switch self {
+        case .disabled:
+            return "Live Activities are disabled for Jot."
+        }
+    }
+}
 
 @MainActor
-final class RecordingLiveActivityManager {
-    static let shared = RecordingLiveActivityManager()
+public final class RecordingLiveActivityManager {
+    public static let shared = RecordingLiveActivityManager()
 
     private init() {}
 
-    func start(promptText: String?, startedAt: Date) async {
+    public func start(promptText: String?, startedAt: Date) async throws {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
-            return
+            throw RecordingLiveActivityError.disabled
         }
 
         for existing in Activity<JotRecordingAttributes>.activities {
@@ -24,14 +34,14 @@ final class RecordingLiveActivityManager {
             startedAt: startedAt,
             accumulatedSeconds: 0
         )
-        _ = try? Activity<JotRecordingAttributes>.request(
+        _ = try Activity<JotRecordingAttributes>.request(
             attributes: attributes,
             content: ActivityContent(state: state, staleDate: nil),
             pushType: nil
         )
     }
 
-    func update(isPaused: Bool, startedAt: Date, accumulatedSeconds: TimeInterval) async {
+    public func update(isPaused: Bool, startedAt: Date, accumulatedSeconds: TimeInterval) async {
         let state = JotRecordingAttributes.ContentState(
             isPaused: isPaused,
             startedAt: startedAt,
@@ -43,7 +53,7 @@ final class RecordingLiveActivityManager {
         }
     }
 
-    func end() async {
+    public func end() async {
         for activity in Activity<JotRecordingAttributes>.activities {
             await activity.end(nil, dismissalPolicy: .immediate)
         }
