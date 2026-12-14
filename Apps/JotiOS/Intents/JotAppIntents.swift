@@ -3,6 +3,8 @@ import JotCore
 
 public struct RecordVoiceJotIntent: AudioRecordingIntent, LiveActivityIntent {
     public static let title: LocalizedStringResource = "Record Voice Jot"
+    @available(iOS 26.0, *)
+    public static var supportedModes: IntentModes { .background }
     public static let description = IntentDescription("Starts or stops recording a voice journal entry from the Lock Screen.")
     public static let openAppWhenRun: Bool = false
     public static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
@@ -20,6 +22,8 @@ public struct RecordVoiceJotIntent: AudioRecordingIntent, LiveActivityIntent {
 
 public struct StopVoiceJotIntent: LiveActivityIntent {
     public static let title: LocalizedStringResource = "Stop Voice Jot"
+    @available(iOS 26.0, *)
+    public static var supportedModes: IntentModes { .background }
     public static let description = IntentDescription("Stops and saves the active voice journal recording.")
     public static let openAppWhenRun: Bool = false
     public static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
@@ -41,6 +45,8 @@ public struct StopVoiceJotIntent: LiveActivityIntent {
 
 public struct TogglePauseJotRecordingIntent: LiveActivityIntent {
     public static let title: LocalizedStringResource = "Pause or Resume Jot Recording"
+    @available(iOS 26.0, *)
+    public static var supportedModes: IntentModes { .background }
     public static let description = IntentDescription("Pauses or resumes the active voice journal recording.")
     public static let openAppWhenRun: Bool = false
     public static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
@@ -58,6 +64,8 @@ public struct TogglePauseJotRecordingIntent: LiveActivityIntent {
 
 public struct DiscardJotRecordingIntent: LiveActivityIntent {
     public static let title: LocalizedStringResource = "Discard Jot Recording"
+    @available(iOS 26.0, *)
+    public static var supportedModes: IntentModes { .background }
     public static let description = IntentDescription("Discards the active voice journal recording.")
     public static let openAppWhenRun: Bool = false
     public static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed

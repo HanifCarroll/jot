@@ -1,5 +1,6 @@
 import JotCore
 import SwiftUI
+import WidgetKit
 
 private enum IOSTab: Hashable {
     case capture
@@ -67,6 +68,8 @@ struct JotiOSApp: App {
                 }
             }
             .onAppear {
+                WidgetCenter.shared.reloadAllTimelines()
+                ControlCenter.shared.reloadAllControls()
                 watchReceiver.syncPromptsToWatch(
                     activePrompt: nil,
                     browseablePrompts: model.browseablePrompts

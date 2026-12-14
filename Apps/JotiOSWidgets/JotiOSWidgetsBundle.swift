@@ -58,14 +58,16 @@ private struct JotLockScreenWidgetView: View {
     var body: some View {
         switch family {
         case .accessoryCircular:
-            Button(intent: RecordVoiceJotIntent()) {
-                ZStack {
-                    AccessoryWidgetBackground()
+            ZStack {
+                AccessoryWidgetBackground()
+                Button(intent: RecordVoiceJotIntent()) {
                     Image(systemName: "mic.fill")
                         .font(.title3.weight(.semibold))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Circle())
                 }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
 
         case .accessoryRectangular:
             Button(intent: RecordVoiceJotIntent()) {
@@ -81,6 +83,8 @@ private struct JotLockScreenWidgetView: View {
                     }
                     Spacer()
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
