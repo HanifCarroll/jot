@@ -12,6 +12,7 @@ struct JotiOSApp: App {
     @State private var model: JotAppModel
     @State private var watchReceiver: WatchSyncReceiver
     @State private var selectedTab: IOSTab = .capture
+    @Environment(\.scenePhase) private var scenePhase
     private var router = JotDeepLinkRouter.shared
 
     init() {
@@ -67,21 +68,20 @@ struct JotiOSApp: App {
             }
             .onAppear {
                 watchReceiver.syncPromptsToWatch(
-                    activePrompt: model.activePromptSlot?.prompt,
-                    browseablePrompts: model.browseablePrompts
-                )
-            }
-            .onChange(of: model.activePromptSlot?.prompt) { _, newPrompt in
-                watchReceiver.syncPromptsToWatch(
-                    activePrompt: newPrompt,
+                    activePrompt: nil,
                     browseablePrompts: model.browseablePrompts
                 )
             }
             .onChange(of: model.browseablePrompts) { _, newPrompts in
                 watchReceiver.syncPromptsToWatch(
-                    activePrompt: model.activePromptSlot?.prompt,
+                    activePrompt: nil,
                     browseablePrompts: newPrompts
                 )
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .background && model.recorder.state == .idle {
+                    model.clearEngagedPromptSlot()
+                }
             }
         }
     }

@@ -10,6 +10,7 @@ public final class JotAppModel {
     public private(set) var schedule: PromptSchedule?
     public private(set) var customPrompts: [PromptItem] = []
     public private(set) var browseablePrompts: [PromptItem] = []
+    public private(set) var engagedPromptSlotID: String?
     public private(set) var lastSavedMessage: String?
     public private(set) var notificationPermissionGranted: Bool = false
     public var errorMessage: String?
@@ -69,6 +70,26 @@ public final class JotAppModel {
         schedule?.activeSlot(at: Date())
     }
 
+    public var engagedPromptSlot: ScheduledPromptSlot? {
+        guard let slotID = engagedPromptSlotID,
+              let slot = schedule?.slots.first(where: { $0.id == slotID }),
+              !slot.isResolved else {
+            return nil
+        }
+        return slot
+    }
+
+    public func engagePromptSlot(id: String) {
+        engagedPromptSlotID = id
+        refreshBrowseablePrompts()
+    }
+
+    public func clearEngagedPromptSlot() {
+        guard engagedPromptSlotID != nil else { return }
+        engagedPromptSlotID = nil
+        refreshBrowseablePrompts()
+    }
+
     public func refresh() {
         do {
             let captures = try captureStore.loadAllCaptures()
@@ -95,6 +116,9 @@ public final class JotAppModel {
             let saved = try captureStore.saveTextCapture(text: text, prompt: prompt)
             if let slotID {
                 schedule = try promptScheduler.markAnswered(slotID: slotID)
+                if slotID == engagedPromptSlotID {
+                    engagedPromptSlotID = nil
+                }
             }
             refresh()
             showToast(saved.promptText != nil ? "Prompted entry saved" : "Text entry saved")
@@ -116,6 +140,9 @@ public final class JotAppModel {
             )
             if let slotID {
                 schedule = try promptScheduler.markAnswered(slotID: slotID)
+                if slotID == engagedPromptSlotID {
+                    engagedPromptSlotID = nil
+                }
             }
             refresh()
             showToast(saved.promptText != nil ? "Prompted voice note saved" : "Voice note saved")
@@ -143,23 +170,24 @@ public final class JotAppModel {
     }
 
     public func shuffleActivePrompt() {
-        guard let slot = activePromptSlot else { return }
+        guard let slot = engagedPromptSlot else { return }
         shufflePrompt(slotID: slot.id)
     }
 
     public func dismissActivePrompt() {
-        guard let slot = activePromptSlot else { return }
+        guard let slot = engagedPromptSlot else { return }
         dismissPrompt(slotID: slot.id)
     }
 
     public func snoozeActivePrompt(minutes: Int = 30) {
-        guard let slot = activePromptSlot else { return }
+        guard let slot = engagedPromptSlot else { return }
         snoozePrompt(slotID: slot.id, minutes: minutes)
     }
 
     public func shufflePrompt(slotID: String) {
         do {
             schedule = try promptScheduler.shuffle(slotID: slotID, settings: settings)
+            refreshBrowseablePrompts()
             Task {
                 await notificationManager.syncNotifications(schedule: schedule, settings: settings)
             }
@@ -171,6 +199,10 @@ public final class JotAppModel {
     public func dismissPrompt(slotID: String) {
         do {
             schedule = try promptScheduler.dismiss(slotID: slotID)
+            if slotID == engagedPromptSlotID {
+                engagedPromptSlotID = nil
+            }
+            refreshBrowseablePrompts()
             Task {
                 await notificationManager.syncNotifications(schedule: schedule, settings: settings)
             }
@@ -182,6 +214,10 @@ public final class JotAppModel {
     public func snoozePrompt(slotID: String, minutes: Int = 30) {
         do {
             schedule = try promptScheduler.snooze(slotID: slotID, byMinutes: minutes)
+            if slotID == engagedPromptSlotID {
+                engagedPromptSlotID = nil
+            }
+            refreshBrowseablePrompts()
             Task {
                 await notificationManager.syncNotifications(schedule: schedule, settings: settings)
             }
@@ -293,8 +329,8 @@ public final class JotAppModel {
                 .filter { !$0.isResolved && $0.effectiveFireDate > now }
                 .map(\.prompt.id)
         )
-        if let activeID = activePromptSlot?.prompt.id {
-            reservedIDs.insert(activeID)
+        if let engagedID = engagedPromptSlot?.prompt.id {
+            reservedIDs.insert(engagedID)
         }
 
         let answeredIDs = Set(records.compactMap { $0.capture.promptID })
@@ -314,7 +350,10 @@ public final class JotAppModel {
     }
 
     private func configureNotificationManager() {
-        notificationManager.onOpenCapture = { [weak self] mode in
+        notificationManager.onOpenCapture = { [weak self] mode, slotID in
+            if let slotID {
+                self?.engagePromptSlot(id: slotID)
+            }
             JotDeepLinkRouter.shared.open(.capture(mode: mode, autoStart: false))
             self?.onOpenCaptureRequested?(mode)
         }

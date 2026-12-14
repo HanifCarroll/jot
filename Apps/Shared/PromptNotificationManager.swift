@@ -4,7 +4,7 @@ import UserNotifications
 
 @MainActor
 final class PromptNotificationManager: NSObject, UNUserNotificationCenterDelegate {
-    var onOpenCapture: ((CaptureKind) -> Void)?
+    var onOpenCapture: ((CaptureKind, String?) -> Void)?
     var onSnooze: ((String, Int) -> Void)?
     var onShuffle: ((String) -> Void)?
     var onDismiss: ((String) -> Void)?
@@ -155,9 +155,9 @@ final class PromptNotificationManager: NSObject, UNUserNotificationCenterDelegat
         await MainActor.run {
             switch actionIdentifier {
             case UNNotificationDefaultActionIdentifier, PromptNotificationIdentifiers.recordVoiceActionID:
-                self.onOpenCapture?(.voice)
+                self.onOpenCapture?(.voice, slotID)
             case PromptNotificationIdentifiers.writeTextActionID:
-                self.onOpenCapture?(.text)
+                self.onOpenCapture?(.text, slotID)
             case PromptNotificationIdentifiers.snoozeActionID:
                 if let slotID {
                     self.onSnooze?(slotID, 30)

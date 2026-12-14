@@ -48,7 +48,7 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
         Task { @MainActor [weak self] in
             guard let self, let model = self.model else { return }
             self.syncPromptsToWatch(
-                activePrompt: model.activePromptSlot?.prompt,
+                activePrompt: nil,
                 browseablePrompts: model.browseablePrompts
             )
         }

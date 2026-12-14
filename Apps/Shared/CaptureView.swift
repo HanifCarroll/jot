@@ -7,7 +7,6 @@ public struct CaptureView: View {
 
     @State private var mode: CaptureKind = .voice
     @State private var textDraft: String = ""
-    @State private var forceUnprompted: Bool = false
     @State private var selectedPrompt: PromptItem?
     @FocusState private var textEditorFocused: Bool
     private var router = JotDeepLinkRouter.shared
@@ -18,8 +17,8 @@ public struct CaptureView: View {
     }
 
     private var pinnedSlot: ScheduledPromptSlot? {
-        guard !forceUnprompted, selectedPrompt == nil else { return nil }
-        return model.activePromptSlot
+        guard selectedPrompt == nil else { return nil }
+        return model.engagedPromptSlot
     }
 
     private var activePromptSelection: (prompt: PromptItem, slotID: String?)? {
@@ -81,6 +80,11 @@ public struct CaptureView: View {
         }
         .onChange(of: router.pendingLink) { _, _ in
             applyPendingDeepLink()
+        }
+        .onChange(of: model.engagedPromptSlotID) { _, newValue in
+            if newValue != nil {
+                selectedPrompt = nil
+            }
         }
         .alert("Notice", isPresented: Binding(
             get: { model.errorMessage != nil },
@@ -159,11 +163,12 @@ public struct CaptureView: View {
                     .help("Try another prompt")
 
                     Button("Unprompted") {
-                        forceUnprompted = true
+                        model.clearEngagedPromptSlot()
                     }
                     .font(.caption)
                     .buttonStyle(.borderless)
                     .foregroundStyle(.secondary)
+                    .disabled(model.recorder.state != .idle)
                 }
 
                 Text(slot.prompt.text)
@@ -173,19 +178,6 @@ public struct CaptureView: View {
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
-        } else if model.activePromptSlot != nil && forceUnprompted {
-            HStack {
-                Text("Unprompted capture")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button("Show active prompt") {
-                    forceUnprompted = false
-                }
-                .font(.caption)
-                .buttonStyle(.borderless)
-            }
-            .padding(.horizontal, 4)
         }
     }
 
@@ -284,8 +276,8 @@ public struct CaptureView: View {
                         if isSelected {
                             selectedPrompt = nil
                         } else {
+                            model.clearEngagedPromptSlot()
                             selectedPrompt = item
-                            forceUnprompted = false
                             withAnimation(.easeInOut(duration: 0.2)) {
                                 proxy.scrollTo("capture-top", anchor: .top)
                             }
@@ -394,7 +386,6 @@ public struct CaptureView: View {
             let selection = activePromptSelection
             model.stopAndSaveVoiceCapture(prompt: selection?.prompt, slotID: selection?.slotID)
             selectedPrompt = nil
-            forceUnprompted = false
         }
     }
 
@@ -403,7 +394,6 @@ public struct CaptureView: View {
         model.saveTextCapture(textDraft, prompt: selection?.prompt, slotID: selection?.slotID)
         textDraft = ""
         selectedPrompt = nil
-        forceUnprompted = false
     }
 
     private func formatDuration(_ seconds: TimeInterval) -> String {
