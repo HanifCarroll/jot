@@ -201,7 +201,7 @@ public struct CaptureView: View {
             HStack(spacing: 20) {
                 if model.recorder.state != .idle {
                     Button(role: .destructive) {
-                        model.recorder.discardRecording()
+                        model.discardVoiceRecording()
                     } label: {
                         Image(systemName: "xmark")
                             .font(.title3.weight(.medium))
@@ -237,9 +237,9 @@ public struct CaptureView: View {
                 if model.recorder.state != .idle {
                     Button {
                         if model.recorder.state == .recording {
-                            model.recorder.pauseRecording()
+                            model.pauseVoiceRecording()
                         } else {
-                            model.recorder.resumeRecording()
+                            model.resumeVoiceRecording()
                         }
                     } label: {
                         Image(systemName: model.recorder.state == .recording ? "pause.fill" : "play.fill")
@@ -382,7 +382,7 @@ public struct CaptureView: View {
         if model.recorder.state == .idle {
             Task {
                 do {
-                    try await model.recorder.startRecording()
+                    try await model.startVoiceRecording(promptText: activePromptSelection?.prompt.text)
                 } catch {
                     model.errorMessage = error.localizedDescription
                 }
@@ -424,7 +424,7 @@ public struct CaptureView: View {
         } else if autoStart && model.recorder.state == .idle {
             Task {
                 do {
-                    try await model.recorder.startRecording()
+                    try await model.startVoiceRecording(promptText: activePromptSelection?.prompt.text)
                 } catch {
                     model.errorMessage = error.localizedDescription
                 }

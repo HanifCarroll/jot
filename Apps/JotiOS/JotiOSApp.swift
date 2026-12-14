@@ -16,7 +16,7 @@ struct JotiOSApp: App {
     private var router = JotDeepLinkRouter.shared
 
     init() {
-        let appModel = JotAppModel()
+        let appModel = JotAppModel.shared
         _model = State(initialValue: appModel)
         _watchReceiver = State(initialValue: WatchSyncReceiver(model: appModel))
     }

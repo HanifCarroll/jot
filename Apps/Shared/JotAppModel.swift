@@ -27,43 +27,106 @@ public final class JotAppModel {
         }
     }
 
+    public static let shared = JotAppModel()
+
     public let recorder = AudioRecorder()
     public let player = AudioPlayer()
     private let notificationManager = PromptNotificationManager()
 
-    private let captureStore: CaptureStore
-    private let statusStore: StatusStore
-    private let promptStore: PromptStore
-    private let promptScheduler: PromptScheduler
+    private var captureStore: CaptureStore
+    private var statusStore: StatusStore
+    private var promptStore: PromptStore
+    private var promptScheduler: PromptScheduler
     private var refreshTimer: Timer?
     private var toastClearTask: Task<Void, Never>?
+    private var containerResolutionTask: Task<Void, Never>?
+    private var refreshTask: Task<Void, Never>?
 
     private static let settingsDefaultsKey = "JotAppSettingsV1"
+    private static let lastContainerPathKey = "JotLastContainerPathV1"
+    private static let lastContainerIsICloudKey = "JotLastContainerIsICloudV1"
 
     public init() {
-        let resolved: ContainerLocation
-        do {
-            resolved = try ContainerLocator.resolveContainer()
-        } catch {
-            let fallbackRoot = FileManager.default.temporaryDirectory
-                .appendingPathComponent("JotFallbackContainer", isDirectory: true)
-            try? ContainerLocator.ensureSubdirectories(at: fallbackRoot)
-            resolved = ContainerLocation(rootURL: fallbackRoot, isICloud: false, containerIdentifier: nil)
-        }
-
-        self.containerLocation = resolved
-        self.captureStore = CaptureStore(rootURL: resolved.rootURL)
-        self.statusStore = StatusStore(rootURL: resolved.rootURL)
-        self.promptStore = PromptStore(rootURL: resolved.rootURL)
-        self.promptScheduler = PromptScheduler(promptStore: self.promptStore)
+        let initialLocation = Self.fastInitialContainerLocation()
+        self.containerLocation = initialLocation
+        self.captureStore = CaptureStore(rootURL: initialLocation.rootURL)
+        self.statusStore = StatusStore(rootURL: initialLocation.rootURL)
+        let initialPromptStore = PromptStore(rootURL: initialLocation.rootURL)
+        self.promptStore = initialPromptStore
+        self.promptScheduler = PromptScheduler(promptStore: initialPromptStore)
         self.settings = Self.loadSettings()
 
         configureNotificationManager()
-        refresh()
         startRefreshTimer()
+        self.containerResolutionTask = Task { [weak self] in
+            await self?.resolveContainerAndRefresh()
+        }
         Task {
             await refreshNotificationPermission()
         }
+    }
+
+    private static func fastInitialContainerLocation() -> ContainerLocation {
+        let fm = FileManager.default
+        let configuredID = ContainerLocator.configuredContainerIdentifier()
+        if let cachedPath = UserDefaults.standard.string(forKey: lastContainerPathKey),
+           !cachedPath.isEmpty,
+           fm.fileExists(atPath: cachedPath) {
+            return ContainerLocation(
+                rootURL: URL(fileURLWithPath: cachedPath, isDirectory: true),
+                isICloud: UserDefaults.standard.bool(forKey: lastContainerIsICloudKey),
+                containerIdentifier: configuredID
+            )
+        }
+        if let appSupport = try? fm.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        ) {
+            let localRoot = appSupport
+                .appendingPathComponent("Jot", isDirectory: true)
+                .appendingPathComponent("Container", isDirectory: true)
+            try? ContainerLocator.ensureSubdirectories(at: localRoot, fileManager: fm)
+            return ContainerLocation(
+                rootURL: localRoot,
+                isICloud: false,
+                containerIdentifier: configuredID
+            )
+        }
+        let fallbackRoot = fm.temporaryDirectory.appendingPathComponent("JotFallbackContainer", isDirectory: true)
+        try? ContainerLocator.ensureSubdirectories(at: fallbackRoot, fileManager: fm)
+        return ContainerLocation(rootURL: fallbackRoot, isICloud: false, containerIdentifier: configuredID)
+    }
+
+    private func resolveContainerAndRefresh() async {
+        let resolved: ContainerLocation = await Task.detached(priority: .userInitiated) {
+            do {
+                return try ContainerLocator.resolveContainer()
+            } catch {
+                let fallbackRoot = FileManager.default.temporaryDirectory
+                    .appendingPathComponent("JotFallbackContainer", isDirectory: true)
+                try? ContainerLocator.ensureSubdirectories(at: fallbackRoot)
+                return ContainerLocation(rootURL: fallbackRoot, isICloud: false, containerIdentifier: nil)
+            }
+        }.value
+
+        UserDefaults.standard.set(resolved.rootURL.path, forKey: Self.lastContainerPathKey)
+        UserDefaults.standard.set(resolved.isICloud, forKey: Self.lastContainerIsICloudKey)
+
+        if resolved != containerLocation {
+            containerLocation = resolved
+            captureStore = CaptureStore(rootURL: resolved.rootURL)
+            statusStore = StatusStore(rootURL: resolved.rootURL)
+            promptStore = PromptStore(rootURL: resolved.rootURL)
+            promptScheduler = PromptScheduler(promptStore: promptStore)
+        }
+
+        await refreshAsync()
+    }
+
+    private func ensureContainerResolved() async {
+        await containerResolutionTask?.value
     }
 
     public var activePromptSlot: ScheduledPromptSlot? {
@@ -91,48 +154,176 @@ public final class JotAppModel {
     }
 
     public func refresh() {
-        do {
-            let captures = try captureStore.loadAllCaptures()
-            let statuses = statusStore.loadAllStatuses()
-            records = captures.map { CaptureRecord(capture: $0, status: statuses[$0.id]) }
-        } catch {
-            errorMessage = error.localizedDescription
+        Task { @MainActor [weak self] in
+            await self?.refreshAsync()
+        }
+    }
+
+    public func refreshAsync() async {
+        if let active = refreshTask {
+            await active.value
+            return
         }
 
-        customPrompts = promptStore.loadCustomPrompts()
-        do {
-            schedule = try promptScheduler.ensureTodaySchedule(settings: settings)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        refreshBrowseablePrompts()
-        Task {
+        let rootURL = containerLocation.rootURL
+        let currentSettings = settings
+        let task = Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer { self.refreshTask = nil }
+
+            let loaded = await Task.detached(priority: .utility) { () -> (
+                records: [CaptureRecord]?,
+                customPrompts: [PromptItem],
+                schedule: PromptSchedule?,
+                errorMessage: String?
+            ) in
+                let cStore = CaptureStore(rootURL: rootURL)
+                let sStore = StatusStore(rootURL: rootURL)
+                let pStore = PromptStore(rootURL: rootURL)
+                let pScheduler = PromptScheduler(promptStore: pStore)
+
+                var firstError: String?
+                var loadedRecords: [CaptureRecord]?
+                do {
+                    let captures = try cStore.loadAllCaptures()
+                    let statuses = sStore.loadAllStatuses()
+                    loadedRecords = captures.map { CaptureRecord(capture: $0, status: statuses[$0.id]) }
+                } catch {
+                    firstError = error.localizedDescription
+                }
+
+                let custom = pStore.loadCustomPrompts()
+                var loadedSchedule: PromptSchedule?
+                do {
+                    loadedSchedule = try pScheduler.ensureTodaySchedule(settings: currentSettings)
+                } catch {
+                    if firstError == nil {
+                        firstError = error.localizedDescription
+                    }
+                }
+                return (loadedRecords, custom, loadedSchedule, firstError)
+            }.value
+
+            if let loadedRecords = loaded.records {
+                records = loadedRecords
+            }
+            customPrompts = loaded.customPrompts
+            if let loadedSchedule = loaded.schedule {
+                schedule = loadedSchedule
+            }
+            if let err = loaded.errorMessage {
+                errorMessage = err
+            }
+            refreshBrowseablePrompts()
             await notificationManager.syncNotifications(schedule: schedule, settings: settings)
+        }
+        refreshTask = task
+        await task.value
+    }
+
+    public func startVoiceRecording(promptText: String? = nil) async throws {
+        try await recorder.startRecording()
+        #if os(iOS)
+        await RecordingLiveActivityManager.shared.start(
+            promptText: promptText ?? engagedPromptSlot?.prompt.text,
+            startedAt: Date()
+        )
+        #endif
+    }
+
+    public func pauseVoiceRecording() {
+        recorder.pauseRecording()
+        #if os(iOS)
+        let elapsed = recorder.elapsedSeconds
+        Task {
+            await RecordingLiveActivityManager.shared.update(
+                isPaused: true,
+                startedAt: Date(),
+                accumulatedSeconds: elapsed
+            )
+        }
+        #endif
+    }
+
+    public func resumeVoiceRecording() {
+        recorder.resumeRecording()
+        #if os(iOS)
+        let elapsed = recorder.elapsedSeconds
+        Task {
+            await RecordingLiveActivityManager.shared.update(
+                isPaused: false,
+                startedAt: Date().addingTimeInterval(-elapsed),
+                accumulatedSeconds: elapsed
+            )
+        }
+        #endif
+    }
+
+    public func discardVoiceRecording() {
+        recorder.discardRecording()
+        #if os(iOS)
+        Task {
+            await RecordingLiveActivityManager.shared.end()
+        }
+        #endif
+    }
+
+    public func togglePauseVoiceRecording() {
+        if recorder.state == .recording {
+            pauseVoiceRecording()
+        } else if recorder.state == .paused {
+            resumeVoiceRecording()
+        }
+    }
+
+    public func toggleBackgroundVoiceRecording() async throws {
+        if recorder.state == .idle {
+            clearEngagedPromptSlot()
+            try await startVoiceRecording(promptText: nil)
+        } else {
+            await stopAndSaveVoiceCaptureAsync(
+                prompt: engagedPromptSlot?.prompt,
+                slotID: engagedPromptSlot?.id
+            )
         }
     }
 
     public func saveTextCapture(_ text: String, prompt: PromptItem?, slotID: String?) {
-        do {
-            let saved = try captureStore.saveTextCapture(text: text, prompt: prompt)
-            if let slotID {
-                schedule = try promptScheduler.markAnswered(slotID: slotID)
-                if slotID == engagedPromptSlotID {
-                    engagedPromptSlotID = nil
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            await self.ensureContainerResolved()
+            do {
+                let saved = try self.captureStore.saveTextCapture(text: text, prompt: prompt)
+                if let slotID {
+                    self.schedule = try self.promptScheduler.markAnswered(slotID: slotID)
+                    if slotID == self.engagedPromptSlotID {
+                        self.engagedPromptSlotID = nil
+                    }
                 }
+                await self.refreshAsync()
+                self.showToast(saved.promptText != nil ? "Prompted entry saved" : "Text entry saved")
+            } catch {
+                self.errorMessage = error.localizedDescription
             }
-            refresh()
-            showToast(saved.promptText != nil ? "Prompted entry saved" : "Text entry saved")
-        } catch {
-            errorMessage = error.localizedDescription
         }
     }
 
     public func stopAndSaveVoiceCapture(prompt: PromptItem?, slotID: String?) {
+        Task { @MainActor [weak self] in
+            await self?.stopAndSaveVoiceCaptureAsync(prompt: prompt, slotID: slotID)
+        }
+    }
+
+    public func stopAndSaveVoiceCaptureAsync(prompt: PromptItem?, slotID: String?) async {
         do {
             let result = try recorder.stopRecording()
             defer {
                 try? FileManager.default.removeItem(at: result.url)
             }
+            #if os(iOS)
+            await RecordingLiveActivityManager.shared.end()
+            #endif
+            await ensureContainerResolved()
             let saved = try captureStore.saveVoiceCapture(
                 tempAudioURL: result.url,
                 durationSeconds: result.duration,
@@ -144,9 +335,12 @@ public final class JotAppModel {
                     engagedPromptSlotID = nil
                 }
             }
-            refresh()
+            await refreshAsync()
             showToast(saved.promptText != nil ? "Prompted voice note saved" : "Voice note saved")
         } catch {
+            #if os(iOS)
+            await RecordingLiveActivityManager.shared.end()
+            #endif
             errorMessage = error.localizedDescription
         }
     }
@@ -382,7 +576,7 @@ public final class JotAppModel {
         refreshTimer?.invalidate()
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.refresh()
+                await self?.refreshAsync()
             }
         }
     }

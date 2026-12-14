@@ -28,11 +28,13 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>5</string>
+	<string>6</string>
 	<key>JotICloudContainerIdentifier</key>
 	<string>$(JOT_ICLOUD_CONTAINER)</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Jot records your voice journal entries and saves them privately to your iCloud Drive container.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSUbiquitousContainers</key>
 	<dict>
 		<key>$(JOT_ICLOUD_CONTAINER)</key>

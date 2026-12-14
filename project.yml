@@ -42,6 +42,7 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Apps/JotiOS/JotiOS.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) JOT_MAIN_APP
     dependencies:
       - package: JotCore
       - target: JotiOSWidgets

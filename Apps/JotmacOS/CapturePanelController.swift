@@ -43,7 +43,7 @@ final class CapturePanelController {
             Task { @MainActor in
                 guard captureModel.recorder.state == .idle else { return }
                 do {
-                    try await captureModel.recorder.startRecording()
+                    try await captureModel.startVoiceRecording()
                 } catch {
                     captureModel.errorMessage = error.localizedDescription
                 }

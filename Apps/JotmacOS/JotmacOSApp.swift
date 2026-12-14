@@ -33,7 +33,7 @@ private final class MacAppCoordinator {
     let panelController: CapturePanelController
 
     init() {
-        let appModel = JotAppModel()
+        let appModel = JotAppModel.shared
         self.model = appModel
         let controller = CapturePanelController(model: appModel)
         self.panelController = controller
