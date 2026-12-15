@@ -1,10 +1,36 @@
 import JotCore
 import SwiftUI
+import WatchKit
+
+@MainActor
+final class JotWatchAppDelegate: NSObject, WKApplicationDelegate {
+    func applicationDidFinishLaunching() {
+        WatchSyncSender.shared.activate()
+        WatchSyncSender.shared.scheduleBackgroundRefreshIfNeeded()
+    }
+
+    func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
+        for task in backgroundTasks {
+            if let connectivityTask = task as? WKWatchConnectivityRefreshBackgroundTask {
+                WatchSyncSender.shared.handleWatchConnectivityBackgroundTask(connectivityTask)
+            } else if let refreshTask = task as? WKApplicationRefreshBackgroundTask {
+                Task { @MainActor in
+                    await WatchSyncSender.shared.handleBackgroundRefresh()
+                    refreshTask.setTaskCompletedWithSnapshot(false)
+                }
+            } else {
+                task.setTaskCompletedWithSnapshot(false)
+            }
+        }
+    }
+}
 
 @main
 struct JotwatchOSApp: App {
-    @State private var sender = WatchSyncSender()
+    @WKApplicationDelegateAdaptor(JotWatchAppDelegate.self) private var appDelegate
+    @State private var sender = WatchSyncSender.shared
     @State private var autoStartRequested = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -19,6 +45,11 @@ struct JotwatchOSApp: App {
                 }
                 if autoStart {
                     autoStartRequested = true
+                }
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .active {
+                    sender.flushPendingTransfers(wakeCompanion: true)
                 }
             }
         }

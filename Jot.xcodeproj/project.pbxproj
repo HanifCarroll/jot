@@ -20,6 +20,7 @@
 		67824CB6B3A32A2FA90603DE /* JotiOSWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8078965D274EC72B19D8E4C /* JotiOSWidgetsBundle.swift */; };
 		67DB2BE3C2F55BE091315070 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F133C315C8245FF04B9191FA /* SettingsView.swift */; };
 		6A5BEA97424E90704BB765DA /* GlobalHotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2047E149C0B65A8165A0D3E /* GlobalHotkeyManager.swift */; };
+		7781E6BE0196FD9A7FC595FC /* JotAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F0301C2D532451C235F51CF /* JotAppDelegate.swift */; };
 		87E85CF9E49E82672D3A41E5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EA5E28AF94F985E349D06DEA /* Assets.xcassets */; };
 		91A63B987729F93C34A77BB9 /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09EE26F5BDD682D8C25AE80B /* CaptureView.swift */; };
 		924F2BA6B6618907988AC467 /* JotWatchComplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF4916042B7F9967810AA003 /* JotWatchComplication.swift */; };
@@ -108,6 +109,7 @@
 		2703111A2A2FC9DF2BDE21A9 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		2AA90F1CC876D987780C35CB /* JotiOSWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JotiOSWidgets.entitlements; sourceTree = "<group>"; };
 		2C78100132C94E6A84D2A4F9 /* JotmacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotmacOSApp.swift; sourceTree = "<group>"; };
+		2F0301C2D532451C235F51CF /* JotAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotAppDelegate.swift; sourceTree = "<group>"; };
 		320D27A5408E46B77EE32420 /* JotAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotAppModel.swift; sourceTree = "<group>"; };
 		35E2C159D81026D9C930B321 /* JotwatchOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JotwatchOS.entitlements; sourceTree = "<group>"; };
 		35ED936A03EE7C7190B40FD3 /* JotiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JotiOSApp.swift; sourceTree = "<group>"; };
@@ -217,6 +219,7 @@
 			isa = PBXGroup;
 			children = (
 				3F7DE37EAFA515A2E30DDD34 /* Info.plist */,
+				2F0301C2D532451C235F51CF /* JotAppDelegate.swift */,
 				4D78637A7CB710B46F733114 /* JotiOS.entitlements */,
 				35ED936A03EE7C7190B40FD3 /* JotiOSApp.swift */,
 				DF92AA38B9AEB9708F5EE2BC /* WatchSyncReceiver.swift */,
@@ -541,6 +544,7 @@
 			files = (
 				22F2570450ABA5E393FF502F /* CaptureView.swift in Sources */,
 				B4E735409E403955D5F93156 /* HistoryListView.swift in Sources */,
+				7781E6BE0196FD9A7FC595FC /* JotAppDelegate.swift in Sources */,
 				EDDAE35F01F983348D2FC834 /* JotAppModel.swift in Sources */,
 				972DB7D8451F4E53483639F5 /* JotShortcutsProvider.swift in Sources */,
 				A61F991D53BFA0985850BBF6 /* JotiOSApp.swift in Sources */,

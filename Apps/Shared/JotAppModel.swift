@@ -377,21 +377,33 @@ public final class JotAppModel {
     }
     #endif
 
-    public func importWatchCapture(_ capture: Capture, tempAudioURL: URL) {
-        defer {
-            try? FileManager.default.removeItem(at: tempAudioURL)
+    public func importWatchCaptureAsync(_ capture: Capture, tempAudioURL: URL) async throws {
+        await ensureContainerResolved()
+        let rootURL = containerLocation.rootURL
+        let imported = try await Task.detached(priority: .userInitiated) {
+            let store = CaptureStore(rootURL: rootURL)
+            return try store.importTransferredCapture(capture, audioURL: tempAudioURL)
+        }.value
+        if let promptID = imported.promptID,
+           let activeSlot = activePromptSlot,
+           activeSlot.prompt.id == promptID {
+            schedule = try? promptScheduler.markAnswered(slotID: activeSlot.id, at: imported.createdAt)
         }
-        do {
-            let imported = try captureStore.importTransferredCapture(capture, audioURL: tempAudioURL)
-            if let promptID = imported.promptID,
-               let activeSlot = activePromptSlot,
-               activeSlot.prompt.id == promptID {
-                schedule = try promptScheduler.markAnswered(slotID: activeSlot.id, at: imported.createdAt)
+        await refreshAsync()
+        showToast("Apple Watch voice note synced")
+    }
+
+    public func importWatchCapture(_ capture: Capture, tempAudioURL: URL) {
+        Task { @MainActor [weak self] in
+            defer {
+                try? FileManager.default.removeItem(at: tempAudioURL)
             }
-            refresh()
-            showToast("Apple Watch voice note synced")
-        } catch {
-            errorMessage = error.localizedDescription
+            guard let self else { return }
+            do {
+                try await self.importWatchCaptureAsync(capture, tempAudioURL: tempAudioURL)
+            } catch {
+                self.errorMessage = error.localizedDescription
+            }
         }
     }
 

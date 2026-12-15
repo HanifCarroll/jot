@@ -10,8 +10,9 @@ private enum IOSTab: Hashable {
 
 @main
 struct JotiOSApp: App {
+    @UIApplicationDelegateAdaptor(JotAppDelegate.self) private var appDelegate
     @State private var model: JotAppModel
-    @State private var watchReceiver: WatchSyncReceiver
+    private let watchReceiver = WatchSyncReceiver.shared
     @State private var selectedTab: IOSTab = .capture
     @Environment(\.scenePhase) private var scenePhase
     private var router = JotDeepLinkRouter.shared
@@ -19,7 +20,7 @@ struct JotiOSApp: App {
     init() {
         let appModel = JotAppModel.shared
         _model = State(initialValue: appModel)
-        _watchReceiver = State(initialValue: WatchSyncReceiver(model: appModel))
+        WatchSyncReceiver.shared.activate()
     }
 
     var body: some Scene {
