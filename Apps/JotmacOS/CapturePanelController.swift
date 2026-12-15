@@ -76,7 +76,7 @@ final class CapturePanelController {
             .tint(JotTheme.accent)
         let hostingView = NSHostingView(rootView: rootView)
         let newPanel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: 410),
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 420),
             styleMask: [.titled, .closable, .nonactivatingPanel, .fullSizeContentView],
             backing: .buffered,
             defer: false
@@ -85,7 +85,7 @@ final class CapturePanelController {
         newPanel.titleVisibility = .hidden
         newPanel.titlebarAppearsTransparent = true
         newPanel.appearance = NSAppearance(named: .aqua)
-        newPanel.backgroundColor = NSColor(red: 0.980, green: 0.980, blue: 0.984, alpha: 1.0)
+        newPanel.backgroundColor = NSColor(red: 0.949, green: 0.949, blue: 0.969, alpha: 1.0)
         newPanel.isFloatingPanel = true
         newPanel.level = .floating
         newPanel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]

@@ -15,10 +15,10 @@ public struct SettingsView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 8) {
                     JotSectionLabel("Prompt Source")
-                        .padding(.horizontal, 2)
+                        .padding(.horizontal, 4)
 
                     VStack(spacing: 0) {
                         settingsRow("Source Mode") {
@@ -31,6 +31,7 @@ public struct SettingsView: View {
                         }
 
                         JotHairlineDivider()
+                            .padding(.leading, 16)
 
                         settingsRow("Prompt Language") {
                             Picker("", selection: $model.settings.languagePreference) {
@@ -41,12 +42,12 @@ public struct SettingsView: View {
                             .labelsHidden()
                         }
                     }
-                    .jotCard(padding: 0, cornerRadius: 10)
+                    .jotCard(padding: 0, cornerRadius: 16)
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
                     JotSectionLabel("Schedule")
-                        .padding(.horizontal, 2)
+                        .padding(.horizontal, 4)
 
                     VStack(spacing: 0) {
                         settingsRow("Prompts per day") {
@@ -58,6 +59,7 @@ public struct SettingsView: View {
                         }
 
                         JotHairlineDivider()
+                            .padding(.leading, 16)
 
                         settingsRow("Start hour") {
                             Stepper(
@@ -68,6 +70,7 @@ public struct SettingsView: View {
                         }
 
                         JotHairlineDivider()
+                            .padding(.leading, 16)
 
                         settingsRow("End hour") {
                             Stepper(
@@ -78,6 +81,7 @@ public struct SettingsView: View {
                         }
 
                         JotHairlineDivider()
+                            .padding(.leading, 16)
 
                         settingsRow("Minimum gap") {
                             Stepper(
@@ -89,6 +93,7 @@ public struct SettingsView: View {
                         }
 
                         JotHairlineDivider()
+                            .padding(.leading, 16)
 
                         settingsRow("Mute notifications on this device") {
                             Toggle("", isOn: $model.settings.notificationsMutedOnThisDevice)
@@ -97,64 +102,59 @@ public struct SettingsView: View {
                         }
 
                         JotHairlineDivider()
+                            .padding(.leading, 16)
 
                         settingsRow("Notifications") {
                             if model.notificationPermissionGranted {
                                 HStack(spacing: 5) {
                                     Circle()
-                                        .fill(JotTheme.success)
+                                        .fill(JotTheme.successDot)
                                         .frame(width: 6, height: 6)
                                     Text("Enabled")
                                         .font(.system(size: 12, weight: .medium))
                                         .foregroundStyle(JotTheme.success)
                                 }
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3.5)
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 4)
                                 .background(JotTheme.successSoft, in: Capsule())
                             } else {
                                 Button("Enable Notifications") {
                                     model.requestNotificationPermission()
                                 }
-                                .font(.system(size: 12.5, weight: .semibold))
+                                .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundStyle(JotTheme.accent)
                                 .buttonStyle(.plain)
                             }
                         }
 
                         JotHairlineDivider()
+                            .padding(.leading, 16)
 
                         HStack {
                             Button("Regenerate Today's Schedule") {
                                 model.regenerateTodaySchedule()
                             }
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(JotTheme.textPrimary)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(JotTheme.surfaceSubtle, in: RoundedRectangle(cornerRadius: 6))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .strokeBorder(JotTheme.border, lineWidth: 0.75)
-                            )
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(JotTheme.accent)
                             .buttonStyle(.plain)
 
                             Spacer()
                         }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
                     }
-                    .jotCard(padding: 0, cornerRadius: 10)
+                    .jotCard(padding: 0, cornerRadius: 16)
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
                     JotSectionLabel("Custom Prompts")
-                        .padding(.horizontal, 2)
+                        .padding(.horizontal, 4)
 
                     VStack(spacing: 0) {
                         HStack(spacing: 8) {
                             TextField("Add a custom prompt...", text: $newPromptText)
                                 .textFieldStyle(.plain)
-                                .font(.system(size: 13.5))
+                                .font(.system(size: 14.5))
                                 .foregroundStyle(JotTheme.textPrimary)
 
                             Picker("", selection: $newPromptLanguage) {
@@ -169,51 +169,52 @@ public struct SettingsView: View {
                                 newPromptText = ""
                             } label: {
                                 Text("Add")
-                                    .font(.system(size: 12.5, weight: .semibold))
+                                    .font(.system(size: 13, weight: .semibold))
                                     .foregroundStyle(.white)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 5)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
                                     .background(
                                         newPromptText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                                             ? JotTheme.borderStrong
                                             : JotTheme.accent,
-                                        in: RoundedRectangle(cornerRadius: 6)
+                                        in: Capsule()
                                     )
                             }
                             .buttonStyle(.plain)
                             .disabled(newPromptText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 11)
 
                         ForEach(model.customPrompts) { item in
                             JotHairlineDivider()
+                                .padding(.leading, 16)
 
                             HStack(spacing: 10) {
-                                JotMetaChip(item.language.displayLabel, tint: JotTheme.accent)
+                                JotMetaChip(item.language.displayLabel, tint: JotTheme.indigo)
                                 Text(item.text)
-                                    .font(.system(size: 13.5))
+                                    .font(.system(size: 14.5))
                                     .foregroundStyle(JotTheme.textPrimary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 Button(role: .destructive) {
                                     model.removeCustomPrompt(id: item.id)
                                 } label: {
                                     Image(systemName: "trash")
-                                        .font(.system(size: 12))
+                                        .font(.system(size: 13))
                                         .foregroundStyle(JotTheme.textTertiary)
                                 }
                                 .buttonStyle(.plain)
                             }
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 11)
                         }
                     }
-                    .jotCard(padding: 0, cornerRadius: 10)
+                    .jotCard(padding: 0, cornerRadius: 16)
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
                     JotSectionLabel("Storage")
-                        .padding(.horizontal, 2)
+                        .padding(.horizontal, 4)
 
                     VStack(spacing: 0) {
                         settingsRow("Sync Mode") {
@@ -225,45 +226,40 @@ public struct SettingsView: View {
                         }
 
                         JotHairlineDivider()
+                            .padding(.leading, 16)
 
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Container Path")
-                                .font(.system(size: 13.5))
+                                .font(.system(size: 14.5))
                                 .foregroundStyle(JotTheme.textPrimary)
                             Text(model.containerLocation.rootURL.path)
-                                .font(.system(size: 11.5, design: .monospaced))
+                                .font(.system(size: 12, design: .monospaced))
                                 .foregroundStyle(JotTheme.textSecondary)
                                 .textSelection(.enabled)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 11)
 
                         #if os(macOS)
                         JotHairlineDivider()
+                            .padding(.leading, 16)
 
                         HStack {
                             Button("Reveal Container in Finder") {
                                 NSWorkspace.shared.activateFileViewerSelecting([model.containerLocation.rootURL])
                             }
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(JotTheme.textPrimary)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(JotTheme.surfaceSubtle, in: RoundedRectangle(cornerRadius: 6))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .strokeBorder(JotTheme.border, lineWidth: 0.75)
-                            )
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(JotTheme.accent)
                             .buttonStyle(.plain)
 
                             Spacer()
                         }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
                         #endif
                     }
-                    .jotCard(padding: 0, cornerRadius: 10)
+                    .jotCard(padding: 0, cornerRadius: 16)
                 }
             }
             .padding(20)
@@ -277,13 +273,13 @@ public struct SettingsView: View {
     private func settingsRow<Content: View>(_ title: String, @ViewBuilder trailing: () -> Content) -> some View {
         HStack(spacing: 12) {
             Text(title)
-                .font(.system(size: 13.5))
+                .font(.system(size: 14.5))
                 .foregroundStyle(JotTheme.textPrimary)
             Spacer()
             trailing()
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 11)
     }
 
     private func formatHour(_ hour: Int) -> String {

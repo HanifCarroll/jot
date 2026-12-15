@@ -86,12 +86,12 @@ private struct MacMainWindowView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "waveform")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(JotTheme.accent)
-                        .frame(width: 22, height: 22)
-                        .background(JotTheme.accentSoft, in: RoundedRectangle(cornerRadius: 6))
+                        .foregroundStyle(.white)
+                        .frame(width: 24, height: 24)
+                        .background(JotTheme.accent, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
 
                     Text("Jot")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(JotTheme.textPrimary)
 
                     Spacer()
@@ -107,22 +107,25 @@ private struct MacMainWindowView: View {
                     } label: {
                         HStack(spacing: 9) {
                             Image(systemName: tab.systemImage)
-                                .font(.system(size: 12.5, weight: .medium))
+                                .font(.system(size: 13, weight: .medium))
                                 .foregroundStyle(isSelected ? JotTheme.accent : JotTheme.textSecondary)
                                 .frame(width: 16)
 
                             Text(tab.rawValue)
-                                .font(.system(size: 13, weight: isSelected ? .semibold : .medium))
+                                .font(.system(size: 13.5, weight: isSelected ? .semibold : .medium))
                                 .foregroundStyle(isSelected ? JotTheme.textPrimary : JotTheme.textSecondary)
 
                             Spacer()
                         }
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 7)
-                        .background(
-                            isSelected ? JotTheme.surfaceSelected : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 7)
-                        )
+                        .padding(.vertical, 7.5)
+                        .background {
+                            if isSelected {
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(JotTheme.surfaceSelected)
+                                    .shadow(color: Color.black.opacity(0.05), radius: 2, x: 0, y: 1)
+                            }
+                        }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -131,12 +134,12 @@ private struct MacMainWindowView: View {
                 Spacer()
             }
             .padding(.horizontal, 10)
-            .frame(width: 185)
-            .background(JotTheme.surfaceSubtle)
+            .frame(width: 190)
+            .background(JotTheme.surfaceSidebar)
 
             Rectangle()
                 .fill(JotTheme.border)
-                .frame(width: 0.75)
+                .frame(width: 0.5)
 
             Group {
                 switch selection {

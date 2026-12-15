@@ -29,7 +29,6 @@ struct JotiOSApp: App {
                 NavigationStack {
                     CaptureView(model: model, isCompact: false)
                         .navigationTitle("Jot")
-                        .navigationBarTitleDisplayMode(.inline)
                 }
                 .tabItem {
                     Label("Capture", systemImage: "mic.fill")
