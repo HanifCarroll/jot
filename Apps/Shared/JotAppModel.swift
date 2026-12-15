@@ -48,6 +48,7 @@ public final class JotAppModel {
     private var containerResolutionTask: Task<Void, Never>?
     private var isContainerResolved: Bool = false
     private var refreshTask: Task<Void, Never>?
+    private var engagedPromptFallbackText: String?
 
     private static let settingsDefaultsKey = "JotAppSettingsV1"
     private static let lastContainerPathKey = "JotLastContainerPathV1"
@@ -163,13 +164,35 @@ public final class JotAppModel {
         selectedLibraryPrompt = prompt
     }
 
-    public func engagePromptSlot(id: String) {
+    public func engagePromptSlot(id: String, fallbackPromptText: String? = nil) {
         selectedLibraryPrompt = nil
         engagedPromptSlotID = id
+        engagedPromptFallbackText = fallbackPromptText
+        applyStaleEngagedPromptFallbackIfNeeded()
         refreshBrowseablePrompts()
     }
 
+    private func applyStaleEngagedPromptFallbackIfNeeded() {
+        guard let slotID = engagedPromptSlotID,
+              let fallbackText = engagedPromptFallbackText,
+              schedule != nil else {
+            return
+        }
+        if engagedPromptSlot == nil {
+            selectedLibraryPrompt = PromptItem(
+                id: slotID,
+                text: fallbackText,
+                language: .en,
+                category: "prompt",
+                source: .custom
+            )
+            engagedPromptSlotID = nil
+            engagedPromptFallbackText = nil
+        }
+    }
+
     public func clearEngagedPromptSlot() {
+        engagedPromptFallbackText = nil
         guard engagedPromptSlotID != nil else { return }
         engagedPromptSlotID = nil
         refreshBrowseablePrompts()
@@ -244,6 +267,7 @@ public final class JotAppModel {
             customPrompts = loaded.customPrompts
             if let loadedSchedule = loaded.schedule {
                 schedule = loadedSchedule
+                applyStaleEngagedPromptFallbackIfNeeded()
             }
             if let err = loaded.errorMessage {
                 errorMessage = err
@@ -671,9 +695,19 @@ public final class JotAppModel {
     }
 
     private func configureNotificationManager() {
-        notificationManager.onOpenCapture = { [weak self] mode, slotID in
+        notificationManager.onOpenCapture = { [weak self] mode, slotID, fallbackPromptText in
             if let slotID {
-                self?.engagePromptSlot(id: slotID)
+                self?.engagePromptSlot(id: slotID, fallbackPromptText: fallbackPromptText)
+            } else if let fallbackPromptText {
+                self?.selectLibraryPrompt(
+                    PromptItem(
+                        id: "notification-\(UUID().uuidString)",
+                        text: fallbackPromptText,
+                        language: .en,
+                        category: "prompt",
+                        source: .custom
+                    )
+                )
             }
             JotDeepLinkRouter.shared.open(.capture(mode: mode, autoStart: false))
             self?.onOpenCaptureRequested?(mode)

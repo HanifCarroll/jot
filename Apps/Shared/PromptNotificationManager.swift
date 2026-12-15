@@ -2,9 +2,13 @@ import Foundation
 import JotCore
 import UserNotifications
 
+private struct UncheckedSendableBox<T>: @unchecked Sendable {
+    let value: T
+}
+
 @MainActor
 final class PromptNotificationManager: NSObject, UNUserNotificationCenterDelegate {
-    var onOpenCapture: ((CaptureKind, String?) -> Void)?
+    var onOpenCapture: ((CaptureKind, String?, String?) -> Void)?
     var onSnooze: ((String, Int) -> Void)?
     var onShuffle: ((String) -> Void)?
     var onDismiss: ((String) -> Void)?
@@ -140,39 +144,78 @@ final class PromptNotificationManager: NSObject, UNUserNotificationCenterDelegat
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound, .list]
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        if Thread.isMainThread {
+            completionHandler([.banner, .sound, .list])
+        } else {
+            let box = UncheckedSendableBox(value: completionHandler)
+            DispatchQueue.main.async {
+                box.value([.banner, .sound, .list])
+            }
+        }
     }
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
         let actionIdentifier = response.actionIdentifier
-        let slotID = response.notification.request.content.userInfo[PromptNotificationIdentifiers.slotIDUserInfoKey] as? String
+        let content = response.notification.request.content
+        let slotID = content.userInfo[PromptNotificationIdentifiers.slotIDUserInfoKey] as? String
+        let trimmedBody = content.body.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fallbackBody = trimmedBody.isEmpty ? nil : trimmedBody
 
-        await MainActor.run {
-            switch actionIdentifier {
-            case UNNotificationDefaultActionIdentifier, PromptNotificationIdentifiers.recordVoiceActionID:
-                self.onOpenCapture?(.voice, slotID)
-            case PromptNotificationIdentifiers.writeTextActionID:
-                self.onOpenCapture?(.text, slotID)
-            case PromptNotificationIdentifiers.snoozeActionID:
-                if let slotID {
-                    self.onSnooze?(slotID, 30)
-                }
-            case PromptNotificationIdentifiers.shuffleActionID:
-                if let slotID {
-                    self.onShuffle?(slotID)
-                }
-            case PromptNotificationIdentifiers.dismissActionID:
-                if let slotID {
-                    self.onDismiss?(slotID)
-                }
-            default:
-                break
+        if Thread.isMainThread {
+            MainActor.assumeIsolated {
+                self.handleNotificationAction(
+                    actionIdentifier,
+                    slotID: slotID,
+                    fallbackPromptText: fallbackBody
+                )
             }
+            completionHandler()
+        } else {
+            let box = UncheckedSendableBox(value: completionHandler)
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self.handleNotificationAction(
+                        actionIdentifier,
+                        slotID: slotID,
+                        fallbackPromptText: fallbackBody
+                    )
+                }
+                box.value()
+            }
+        }
+    }
+
+    private func handleNotificationAction(
+        _ actionIdentifier: String,
+        slotID: String?,
+        fallbackPromptText: String?
+    ) {
+        switch actionIdentifier {
+        case UNNotificationDefaultActionIdentifier, PromptNotificationIdentifiers.recordVoiceActionID:
+            onOpenCapture?(.voice, slotID, fallbackPromptText)
+        case PromptNotificationIdentifiers.writeTextActionID:
+            onOpenCapture?(.text, slotID, fallbackPromptText)
+        case PromptNotificationIdentifiers.snoozeActionID:
+            if let slotID {
+                onSnooze?(slotID, 30)
+            }
+        case PromptNotificationIdentifiers.shuffleActionID:
+            if let slotID {
+                onShuffle?(slotID)
+            }
+        case PromptNotificationIdentifiers.dismissActionID:
+            if let slotID {
+                onDismiss?(slotID)
+            }
+        default:
+            break
         }
     }
 }

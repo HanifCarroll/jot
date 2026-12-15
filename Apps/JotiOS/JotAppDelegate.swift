@@ -6,6 +6,9 @@ final class JotAppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        MainActor.assumeIsolated {
+            _ = JotAppModel.shared
+        }
         WatchSyncReceiver.shared.activate()
         return true
     }
