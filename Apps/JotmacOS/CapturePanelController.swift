@@ -12,7 +12,7 @@ final class CapturePanelController {
     }
 
     func toggle() {
-        if let panel, panel.isVisible {
+        if let panel, panel.isVisible, panel.isKeyWindow {
             if model.recorder.state == .idle {
                 panel.orderOut(nil)
             } else {
@@ -25,12 +25,18 @@ final class CapturePanelController {
 
     func triggerHotkey() {
         if let panel, panel.isVisible {
-            if model.recorder.state == .idle {
-                panel.orderOut(nil)
-            } else {
-                show()
+            if panel.isKeyWindow && NSApp.isActive {
+                if model.recorder.state == .idle {
+                    panel.orderOut(nil)
+                } else {
+                    show()
+                }
+                return
             }
-            return
+            if model.recorder.state != .idle {
+                show()
+                return
+            }
         }
 
         if model.recorder.state == .idle {
@@ -58,12 +64,20 @@ final class CapturePanelController {
         }
         guard let panel else { return }
 
-        if let screen = NSScreen.main ?? NSScreen.screens.first {
-            let frame = screen.visibleFrame
-            let panelSize = panel.frame.size
-            let x = frame.midX - panelSize.width / 2
-            let y = frame.maxY - panelSize.height - 96
-            panel.setFrameOrigin(NSPoint(x: x, y: y))
+        if !panel.isVisible {
+            let mouseLocation = NSEvent.mouseLocation
+            let activeScreen =
+                NSScreen.screens.first(where: { $0.frame.contains(mouseLocation) })
+                ?? NSScreen.main
+                ?? NSScreen.screens.first
+
+            if let screen = activeScreen {
+                let frame = screen.visibleFrame
+                let panelSize = panel.frame.size
+                let x = frame.midX - panelSize.width / 2
+                let y = frame.maxY - panelSize.height - 96
+                panel.setFrameOrigin(NSPoint(x: x, y: y))
+            }
         }
 
         NSApp.activate(ignoringOtherApps: true)
@@ -77,7 +91,7 @@ final class CapturePanelController {
         let hostingView = NSHostingView(rootView: rootView)
         let newPanel = NSPanel(
             contentRect: NSRect(x: 0, y: 0, width: 420, height: 420),
-            styleMask: [.titled, .closable, .nonactivatingPanel, .fullSizeContentView],
+            styleMask: [.titled, .closable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
@@ -86,9 +100,9 @@ final class CapturePanelController {
         newPanel.titlebarAppearsTransparent = true
         newPanel.appearance = NSAppearance(named: .aqua)
         newPanel.backgroundColor = NSColor(red: 0.949, green: 0.949, blue: 0.969, alpha: 1.0)
-        newPanel.isFloatingPanel = true
-        newPanel.level = .floating
-        newPanel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        newPanel.isFloatingPanel = false
+        newPanel.level = .normal
+        newPanel.collectionBehavior = [.moveToActiveSpace]
         newPanel.isMovableByWindowBackground = true
         newPanel.hidesOnDeactivate = false
         newPanel.contentView = hostingView
