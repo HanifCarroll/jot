@@ -135,6 +135,7 @@ public final class JotAppModel {
         }
 
         isContainerResolved = true
+        await recoverInterruptedRecordingsIfNeeded()
         await performRefresh()
     }
 
@@ -261,7 +262,9 @@ public final class JotAppModel {
             requireLiveActivity: false
         )
         #else
-        try await recorder.startRecording()
+        let activePrompt = promptText != nil ? (selectedLibraryPrompt ?? engagedPromptSlot?.prompt) : nil
+        let activeSlotID = (promptText != nil && selectedLibraryPrompt == nil) ? engagedPromptSlot?.id : nil
+        try await recorder.startRecording(prompt: activePrompt, promptSlotID: activeSlotID)
         #endif
     }
 
@@ -376,6 +379,43 @@ public final class JotAppModel {
             errorMessage = error.localizedDescription
         }
         #endif
+    }
+
+    public func recoverInterruptedRecordingsIfNeeded() async {
+        let activeURL = recorder.activeRecordingURL
+        let recovered = await Task.detached(priority: .utility) {
+            AudioRecoveryManager.recoverInterruptedRecordings(excluding: activeURL)
+        }.value
+        guard !recovered.isEmpty else { return }
+
+        var recoveredCount = 0
+        for item in recovered {
+            do {
+                let timeZone = TimeZone(identifier: item.timezone) ?? .current
+                _ = try captureStore.saveVoiceCapture(
+                    tempAudioURL: item.audioURL,
+                    durationSeconds: item.durationSeconds,
+                    device: item.device,
+                    prompt: item.prompt,
+                    createdAt: item.createdAt,
+                    timeZone: timeZone
+                )
+                if let slotID = item.promptSlotID {
+                    schedule = try promptScheduler.markAnswered(slotID: slotID)
+                    if slotID == engagedPromptSlotID {
+                        engagedPromptSlotID = nil
+                    }
+                }
+                item.cleanupFiles()
+                recoveredCount += 1
+            } catch {
+                try? FileManager.default.removeItem(at: item.audioURL)
+            }
+        }
+
+        if recoveredCount > 0 {
+            showToast(recoveredCount == 1 ? "Recovered interrupted voice note" : "Recovered \(recoveredCount) interrupted voice notes")
+        }
     }
 
     #if os(iOS)

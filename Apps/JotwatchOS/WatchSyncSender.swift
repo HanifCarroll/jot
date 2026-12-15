@@ -34,6 +34,7 @@ final class WatchSyncSender: NSObject, WCSessionDelegate {
     private var lastHistoryRequestAt: Date?
     private var connectivityTasks: [WKWatchConnectivityRefreshBackgroundTask] = []
     private var connectivityTaskTimer: Task<Void, Never>?
+    private var didRecoverInterrupted = false
 
     private override init() {
         super.init()
@@ -51,6 +52,7 @@ final class WatchSyncSender: NSObject, WCSessionDelegate {
 
     func activate() {
         refreshPendingState()
+        recoverInterruptedRecordingsIfNeeded()
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
         if session.delegate !== self {
@@ -88,6 +90,44 @@ final class WatchSyncSender: NSObject, WCSessionDelegate {
             showToast("Saved · Syncing")
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    private func recoverInterruptedRecordingsIfNeeded() {
+        guard !didRecoverInterrupted else { return }
+        didRecoverInterrupted = true
+        let activeURL = recorder.activeRecordingURL
+
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let recovered = await Task.detached(priority: .utility) {
+                AudioRecoveryManager.recoverInterruptedRecordings(excluding: activeURL)
+            }.value
+            guard !recovered.isEmpty else { return }
+
+            var recoveredCount = 0
+            for item in recovered {
+                do {
+                    let timeZone = TimeZone(identifier: item.timezone) ?? .current
+                    _ = try self.queue.enqueueVoiceCapture(
+                        tempAudioURL: item.audioURL,
+                        durationSeconds: item.durationSeconds,
+                        prompt: item.prompt,
+                        createdAt: item.createdAt,
+                        timeZone: timeZone
+                    )
+                    item.cleanupFiles()
+                    recoveredCount += 1
+                } catch {
+                    try? FileManager.default.removeItem(at: item.audioURL)
+                }
+            }
+
+            if recoveredCount > 0 {
+                self.refreshPendingState()
+                self.flushPendingTransfers(wakeCompanion: true)
+                self.showToast("Recovered recording")
+            }
         }
     }
 

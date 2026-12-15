@@ -152,7 +152,7 @@ struct WatchCaptureView: View {
         if sender.recorder.state == .idle {
             Task {
                 do {
-                    try await sender.recorder.startRecording()
+                    try await sender.recorder.startRecording(prompt: activePrompt)
                 } catch {
                     sender.errorMessage = error.localizedDescription
                 }
@@ -170,7 +170,7 @@ struct WatchCaptureView: View {
         guard sender.recorder.state == .idle else { return }
         Task {
             do {
-                try await sender.recorder.startRecording()
+                try await sender.recorder.startRecording(prompt: activePrompt)
             } catch {
                 sender.errorMessage = error.localizedDescription
             }

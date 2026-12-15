@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct JotmacOSApp: App {
+    @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var appDelegate
     @State private var coordinator = MacAppCoordinator()
 
     var body: some Scene {
@@ -26,6 +27,38 @@ struct JotmacOSApp: App {
         }
         .defaultSize(width: 780, height: 560)
         .defaultPosition(.center)
+    }
+}
+
+@MainActor
+private final class MacAppDelegate: NSObject, NSApplicationDelegate {
+    private var sigtermSource: DispatchSourceSignal?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        signal(SIGTERM, SIG_IGN)
+        let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+        source.setEventHandler {
+            Task { @MainActor in
+                NSApp.terminate(nil)
+            }
+        }
+        source.resume()
+        sigtermSource = source
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let model = JotAppModel.shared
+        guard model.recorder.state != .idle else {
+            return .terminateNow
+        }
+
+        Task { @MainActor in
+            let prompt = model.selectedLibraryPrompt ?? model.engagedPromptSlot?.prompt
+            let slotID = model.selectedLibraryPrompt == nil ? model.engagedPromptSlot?.id : nil
+            await model.stopAndSaveVoiceCaptureAsync(prompt: prompt, slotID: slotID)
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
     }
 }
 

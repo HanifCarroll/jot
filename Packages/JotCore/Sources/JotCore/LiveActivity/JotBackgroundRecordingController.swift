@@ -58,8 +58,16 @@ public final class JotBackgroundRecordingController {
             }
         }
 
+        let activePrompt: (prompt: PromptItem?, slotID: String?) = promptText != nil
+            ? (onResolveActivePrompt?() ?? (nil, nil))
+            : (nil, nil)
+
         do {
-            try await recorder.startRecording(allowMixingWithOthers: requireLiveActivity)
+            try await recorder.startRecording(
+                allowMixingWithOthers: requireLiveActivity,
+                prompt: activePrompt.prompt,
+                promptSlotID: activePrompt.slotID
+            )
             let session = AVAudioSession.sharedInstance()
             let inputs = session.currentRoute.inputs.map(\.portType.rawValue).joined(separator: ",")
             trace("AudioRecorder started stateAfter=\(recorder.state.rawValue) \(recorder.lastStartDiagnostics) inputs=\(inputs) otherAudio=\(session.isOtherAudioPlaying) inputAvail=\(session.isInputAvailable) cat=\(session.category.rawValue)")

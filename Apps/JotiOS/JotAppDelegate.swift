@@ -1,3 +1,4 @@
+import JotCore
 import UIKit
 
 final class JotAppDelegate: NSObject, UIApplicationDelegate {
@@ -7,5 +8,11 @@ final class JotAppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         WatchSyncReceiver.shared.activate()
         return true
+    }
+
+    func applicationWillTerminate(_ application: UIApplication) {
+        MainActor.assumeIsolated {
+            JotBackgroundRecordingController.shared.recorder.flushForTermination()
+        }
     }
 }

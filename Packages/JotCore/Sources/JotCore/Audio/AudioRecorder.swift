@@ -35,6 +35,10 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
 
     private var recorder: AVAudioRecorder?
     private var currentFileURL: URL?
+
+    public var activeRecordingURL: URL? {
+        currentFileURL
+    }
     private var meterTimer: Timer?
     private var activeSegmentStart: Date?
     private var accumulatedDuration: TimeInterval = 0
@@ -75,7 +79,11 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
         #endif
     }
 
-    public func startRecording(allowMixingWithOthers: Bool = false) async throws {
+    public func startRecording(
+        allowMixingWithOthers: Bool = false,
+        prompt: PromptItem? = nil,
+        promptSlotID: String? = nil
+    ) async throws {
         let granted = await requestPermission()
         guard granted else {
             throw AudioRecorderError.permissionDenied
@@ -86,16 +94,21 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
         }
 
         lastStartDiagnostics = ""
-        let tempURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("jot-rec-\(UUID().uuidString)")
-            .appendingPathExtension("m4a")
+        let recordingID = UUID()
+        let recordingDir = AudioRecordingStorage.activeRecordingsDirectory()
+        let tempURL = recordingDir
+            .appendingPathComponent("jot-rec-\(recordingID.uuidString)")
+            .appendingPathExtension("caf")
+        let metadataURL = AudioRecordingStorage.metadataURL(forAudioURL: tempURL)
 
         let settings: [String: Any] = [
-            AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
-            AVSampleRateKey: 44_100,
+            AVFormatIDKey: Int(kAudioFormatLinearPCM),
+            AVSampleRateKey: 24_000,
             AVNumberOfChannelsKey: 1,
-            AVEncoderBitRateKey: 64_000,
-            AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
+            AVLinearPCMBitDepthKey: 16,
+            AVLinearPCMIsBigEndianKey: false,
+            AVLinearPCMIsFloatKey: false,
+            AVLinearPCMIsNonInterleaved: false
         ]
 
         let newRecorder: AVAudioRecorder
@@ -164,6 +177,7 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
         lastStartDiagnostics = "attempts=\(attempts) prepared=\(prepared) started=\(started) btHFP=\(hasBluetoothHFP)"
         guard let activeRecorder = finalRecorder else {
             try? FileManager.default.removeItem(at: tempURL)
+            try? FileManager.default.removeItem(at: metadataURL)
             deactivateSessionIfNeeded()
             throw AudioRecorderError.failedToStart
         }
@@ -185,16 +199,32 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
 
         guard started else {
             try? FileManager.default.removeItem(at: tempURL)
+            try? FileManager.default.removeItem(at: metadataURL)
             deactivateSessionIfNeeded()
             throw AudioRecorderError.failedToStart
         }
         newRecorder = candidate
         #endif
 
+        let startedAt = Date()
+        let timeZone = TimeZone.current
+        let metadata = ActiveRecordingMetadata(
+            id: recordingID,
+            audioFilename: tempURL.lastPathComponent,
+            startedAt: startedAt,
+            device: DeviceContext.currentDeviceName(),
+            timezone: timeZone.identifier,
+            prompt: prompt,
+            promptSlotID: promptSlotID
+        )
+        if let metaData = try? JotJSONCodec.encode(metadata, timeZone: timeZone) {
+            try? metaData.write(to: metadataURL, options: [.atomic])
+        }
+
         recorder = newRecorder
         currentFileURL = tempURL
         accumulatedDuration = 0
-        activeSegmentStart = Date()
+        activeSegmentStart = startedAt
         elapsedSeconds = 0
         normalizedPower = 0
         state = .recording
@@ -223,8 +253,14 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
         }
     }
 
+    public func flushForTermination() {
+        guard state != .idle else { return }
+        stopMeterTimer()
+        recorder?.stop()
+    }
+
     public func stopRecording() throws -> (url: URL, duration: TimeInterval) {
-        guard let recorder, let url = currentFileURL, state != .idle else {
+        guard let recorder, let cafURL = currentFileURL, state != .idle else {
             throw AudioRecorderError.noActiveRecording
         }
 
@@ -245,14 +281,30 @@ public final class AudioRecorder: NSObject, AVAudioRecorderDelegate {
         self.normalizedPower = 0
         self.state = .idle
 
-        return (url, finalDuration)
+        let m4aURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("jot-final-\(UUID().uuidString)")
+            .appendingPathExtension("m4a")
+        let finalizedDuration = try AudioFinalizer.finalizeCAFToM4A(from: cafURL, to: m4aURL)
+
+        let fm = FileManager.default
+        try? fm.removeItem(at: cafURL)
+        try? fm.removeItem(at: AudioRecordingStorage.metadataURL(forAudioURL: cafURL))
+
+        return (m4aURL, max(finalDuration, finalizedDuration))
     }
 
     public func discardRecording() {
         let url = currentFileURL
         stopAndCleanupRecorder()
-        if let url, FileManager.default.fileExists(atPath: url.path) {
-            try? FileManager.default.removeItem(at: url)
+        if let url {
+            let fm = FileManager.default
+            if fm.fileExists(atPath: url.path) {
+                try? fm.removeItem(at: url)
+            }
+            let metaURL = AudioRecordingStorage.metadataURL(forAudioURL: url)
+            if fm.fileExists(atPath: metaURL.path) {
+                try? fm.removeItem(at: metaURL)
+            }
         }
     }
 
