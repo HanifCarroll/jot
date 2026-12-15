@@ -54,7 +54,7 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
             context["active_prompt_json"] = json
         }
 
-        let limitedPrompts = Array(browseablePrompts.prefix(15))
+        let limitedPrompts = Array(browseablePrompts.prefix(30))
         if let data = try? JotJSONCodec.encode(limitedPrompts),
            let json = String(data: data, encoding: .utf8) {
             context["browseable_prompts_json"] = json

@@ -30,6 +30,7 @@ struct JotwatchOSApp: App {
     @WKApplicationDelegateAdaptor(JotWatchAppDelegate.self) private var appDelegate
     @State private var sender = WatchSyncSender.shared
     @State private var selectedTab: Int = 0
+    @State private var selectedPrompt: PromptItem?
     @State private var autoStartRequested = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -40,7 +41,9 @@ struct JotwatchOSApp: App {
                     WatchCaptureView(
                         sender: sender,
                         autoStartRequested: $autoStartRequested,
-                        onOpenHistory: { selectedTab = 1 }
+                        selectedPrompt: $selectedPrompt,
+                        onOpenHistory: { selectedTab = 1 },
+                        onOpenPrompts: { selectedTab = 2 }
                     )
                     .navigationTitle("Jot")
                 }
@@ -50,6 +53,17 @@ struct JotwatchOSApp: App {
                     WatchHistoryView(sender: sender)
                 }
                 .tag(1)
+
+                NavigationStack {
+                    WatchPromptsView(
+                        sender: sender,
+                        activePromptID: selectedPrompt?.id ?? sender.syncedPrompt?.id
+                    ) { prompt in
+                        selectedPrompt = prompt
+                        selectedTab = 0
+                    }
+                }
+                .tag(2)
             }
             .onOpenURL { url in
                 guard case .capture(let mode, let autoStart) = JotDeepLink(url: url),

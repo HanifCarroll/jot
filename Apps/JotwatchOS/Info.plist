@@ -30,7 +30,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>17</string>
+	<string>18</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Jot records your voice journal entries and syncs them through your iPhone.</string>
 	<key>UIBackgroundModes</key>

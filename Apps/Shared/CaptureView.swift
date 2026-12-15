@@ -7,7 +7,6 @@ public struct CaptureView: View {
 
     @State private var mode: CaptureKind = .voice
     @State private var textDraft: String = ""
-    @State private var selectedPrompt: PromptItem?
     @FocusState private var textEditorFocused: Bool
     private var router = JotDeepLinkRouter.shared
 
@@ -17,13 +16,13 @@ public struct CaptureView: View {
     }
 
     private var pinnedSlot: ScheduledPromptSlot? {
-        guard selectedPrompt == nil else { return nil }
+        guard model.selectedLibraryPrompt == nil else { return nil }
         return model.engagedPromptSlot
     }
 
     private var activePromptSelection: (prompt: PromptItem, slotID: String?)? {
-        if let selectedPrompt {
-            return (selectedPrompt, nil)
+        if let selected = model.selectedLibraryPrompt {
+            return (selected, nil)
         }
         if let slot = pinnedSlot {
             return (slot.prompt, slot.id)
@@ -32,45 +31,36 @@ public struct CaptureView: View {
     }
 
     public var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(spacing: isCompact ? 14 : 18) {
-                    Color.clear
-                        .frame(height: 0)
-                        .id("capture-top")
+        ScrollView {
+            VStack(spacing: isCompact ? 14 : 18) {
+                promptSection
 
-                    promptSection
+                JotModeSwitch(mode: $mode, disabled: model.recorder.state != .idle)
 
-                    JotModeSwitch(mode: $mode, disabled: model.recorder.state != .idle)
-
-                    if mode == .voice {
-                        voiceCaptureArea
-                    } else {
-                        textCaptureArea
-                    }
-
-                    if let toast = model.lastSavedMessage {
-                        HStack(spacing: 6) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 13.5, weight: .medium))
-                            Text(toast)
-                                .font(.system(size: 13.5, weight: .medium))
-                        }
-                        .foregroundStyle(JotTheme.success)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 7)
-                        .background(JotTheme.successSoft, in: Capsule())
-                        .transition(.opacity.combined(with: .move(edge: .bottom)))
-                    }
-
-                    if model.recorder.state == .idle && !model.browseablePrompts.isEmpty {
-                        promptsListSection(proxy: proxy)
-                    }
+                if mode == .voice {
+                    voiceCaptureArea
+                } else {
+                    textCaptureArea
                 }
-                .padding(isCompact ? 16 : 20)
-                .frame(maxWidth: isCompact ? .infinity : 640, alignment: .top)
-                .frame(maxWidth: .infinity)
+
+                if let toast = model.lastSavedMessage {
+                    HStack(spacing: 6) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 13.5, weight: .medium))
+                        Text(toast)
+                            .font(.system(size: 13.5, weight: .medium))
+                    }
+                    .foregroundStyle(JotTheme.success)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .background(JotTheme.successSoft, in: Capsule())
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
             }
+            .padding(isCompact ? 16 : 20)
+            .padding(.bottom, isCompact ? 8 : 20)
+            .frame(maxWidth: isCompact ? .infinity : 640, alignment: .top)
+            .frame(maxWidth: .infinity)
         }
         .background(JotTheme.canvas.ignoresSafeArea())
         .animation(.easeInOut(duration: 0.2), value: model.lastSavedMessage)
@@ -90,11 +80,6 @@ public struct CaptureView: View {
         .onChange(of: router.pendingLink) { _, _ in
             applyPendingDeepLink()
         }
-        .onChange(of: model.engagedPromptSlotID) { _, newValue in
-            if newValue != nil {
-                selectedPrompt = nil
-            }
-        }
         .alert("Notice", isPresented: Binding(
             get: { model.errorMessage != nil },
             set: { if !$0 { model.errorMessage = nil } }
@@ -107,7 +92,7 @@ public struct CaptureView: View {
 
     @ViewBuilder
     private var promptSection: some View {
-        if let selected = selectedPrompt {
+        if let selected = model.selectedLibraryPrompt {
             HStack(alignment: .top, spacing: 12) {
                 Capsule()
                     .fill(JotTheme.accent)
@@ -123,7 +108,7 @@ public struct CaptureView: View {
                         Spacer()
 
                         Button("Clear") {
-                            selectedPrompt = nil
+                            model.selectLibraryPrompt(nil)
                         }
                         .font(.system(size: 12.5, weight: .medium))
                         .buttonStyle(.plain)
@@ -319,72 +304,6 @@ public struct CaptureView: View {
         .background(bgColor, in: Capsule())
     }
 
-    @ViewBuilder
-    private func promptsListSection(proxy: ScrollViewProxy) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                JotSectionLabel("Prompts")
-                Spacer()
-                Text("Tap to respond")
-                    .font(.system(size: 12.5, weight: .medium))
-                    .foregroundStyle(JotTheme.accent)
-            }
-            .padding(.horizontal, 4)
-
-            LazyVStack(spacing: 10) {
-                ForEach(model.browseablePrompts) { item in
-                    let isSelected = selectedPrompt?.id == item.id
-                    Button {
-                        if isSelected {
-                            selectedPrompt = nil
-                        } else {
-                            model.clearEngagedPromptSlot()
-                            selectedPrompt = item
-                            withAnimation(.easeInOut(duration: 0.2)) {
-                                proxy.scrollTo("capture-top", anchor: .top)
-                            }
-                        }
-                    } label: {
-                        HStack(alignment: .center, spacing: 12) {
-                            VStack(alignment: .leading, spacing: 6) {
-                                HStack(spacing: 6) {
-                                    JotMetaChip(item.language.displayLabel, tint: JotTheme.indigo)
-                                    Text(item.category.capitalized)
-                                        .font(.system(size: 12, weight: .medium))
-                                        .foregroundStyle(JotTheme.textTertiary)
-                                }
-
-                                Text(item.text)
-                                    .font(.system(size: 14.5))
-                                    .foregroundStyle(JotTheme.textPrimary)
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-
-                            Spacer()
-
-                            if isSelected {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(.system(size: 18))
-                                    .foregroundStyle(JotTheme.accent)
-                            } else {
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundStyle(JotTheme.textTertiary)
-                            }
-                        }
-                        .jotCard(padding: 14, cornerRadius: 16)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .strokeBorder(isSelected ? JotTheme.accent : Color.clear, lineWidth: 1.5)
-                        )
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-    }
-
     private var textCaptureArea: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topLeading) {
@@ -474,7 +393,6 @@ public struct CaptureView: View {
         } else {
             let selection = activePromptSelection
             model.stopAndSaveVoiceCapture(prompt: selection?.prompt, slotID: selection?.slotID)
-            selectedPrompt = nil
         }
     }
 
@@ -482,7 +400,6 @@ public struct CaptureView: View {
         let selection = activePromptSelection
         model.saveTextCapture(textDraft, prompt: selection?.prompt, slotID: selection?.slotID)
         textDraft = ""
-        selectedPrompt = nil
     }
 
     private func formatDuration(_ seconds: TimeInterval) -> String {
@@ -498,7 +415,7 @@ public struct CaptureView: View {
         }
         _ = router.consume()
         if model.engagedPromptSlotID == nil {
-            selectedPrompt = nil
+            model.selectLibraryPrompt(nil)
         }
         if targetMode == .voice || model.recorder.state == .idle {
             mode = targetMode

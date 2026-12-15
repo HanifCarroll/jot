@@ -12,6 +12,7 @@ public final class JotAppModel {
     public private(set) var customPrompts: [PromptItem] = []
     public private(set) var browseablePrompts: [PromptItem] = []
     public private(set) var engagedPromptSlotID: String?
+    public var selectedLibraryPrompt: PromptItem?
     public private(set) var lastSavedMessage: String?
     public private(set) var notificationPermissionGranted: Bool = false
     public var errorMessage: String?
@@ -62,6 +63,7 @@ public final class JotAppModel {
         self.promptScheduler = PromptScheduler(promptStore: initialPromptStore)
         self.settings = Self.loadSettings()
         self.records = Self.loadCachedRecords()
+        refreshBrowseablePrompts()
 
         configureNotificationManager()
         #if os(iOS)
@@ -153,7 +155,15 @@ public final class JotAppModel {
         return slot
     }
 
+    public func selectLibraryPrompt(_ prompt: PromptItem?) {
+        if prompt != nil {
+            clearEngagedPromptSlot()
+        }
+        selectedLibraryPrompt = prompt
+    }
+
     public func engagePromptSlot(id: String) {
+        selectedLibraryPrompt = nil
         engagedPromptSlotID = id
         refreshBrowseablePrompts()
     }
@@ -319,6 +329,9 @@ public final class JotAppModel {
                         self.engagedPromptSlotID = nil
                     }
                 }
+                if prompt != nil {
+                    self.selectedLibraryPrompt = nil
+                }
                 await self.refreshAsync()
                 self.showToast(saved.promptText != nil ? "Prompted entry saved" : "Text entry saved")
             } catch {
@@ -354,6 +367,9 @@ public final class JotAppModel {
                     engagedPromptSlotID = nil
                 }
             }
+            if prompt != nil {
+                selectedLibraryPrompt = nil
+            }
             await refreshAsync()
             showToast(saved.promptText != nil ? "Prompted voice note saved" : "Voice note saved")
         } catch {
@@ -369,7 +385,10 @@ public final class JotAppModel {
             self?.clearEngagedPromptSlot()
         }
         controller.onResolveActivePrompt = { [weak self] in
-            (self?.engagedPromptSlot?.prompt, self?.engagedPromptSlot?.id)
+            if let libraryPrompt = self?.selectedLibraryPrompt {
+                return (libraryPrompt, nil)
+            }
+            return (self?.engagedPromptSlot?.prompt, self?.engagedPromptSlot?.id)
         }
         controller.onDidSaveCapture = { [weak self] saved, slotID in
             guard let self else { return }
@@ -383,6 +402,9 @@ public final class JotAppModel {
                 if slotID == self.engagedPromptSlotID {
                     self.engagedPromptSlotID = nil
                 }
+            }
+            if saved.promptText != nil {
+                self.selectedLibraryPrompt = nil
             }
             await self.refreshAsync()
             self.showToast(saved.promptText != nil ? "Prompted voice note saved" : "Voice note saved")

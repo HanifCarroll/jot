@@ -63,6 +63,7 @@ private struct MenuBarWindowButton: View {
 private enum MacSidebarTab: String, CaseIterable, Identifiable {
     case capture = "Capture"
     case history = "History"
+    case prompts = "Prompts"
     case settings = "Settings"
 
     var id: String { rawValue }
@@ -71,6 +72,7 @@ private enum MacSidebarTab: String, CaseIterable, Identifiable {
         switch self {
         case .capture: return "mic.fill"
         case .history: return "clock.arrow.circlepath"
+        case .prompts: return "sparkles"
         case .settings: return "gearshape"
         }
     }
@@ -148,6 +150,12 @@ private struct MacMainWindowView: View {
                 case .history:
                     NavigationStack {
                         HistoryListView(model: model)
+                    }
+                case .prompts:
+                    NavigationStack {
+                        PromptsLibraryView(model: model) { _ in
+                            selection = .capture
+                        }
                     }
                 case .settings:
                     SettingsView(model: model)

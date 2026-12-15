@@ -154,50 +154,48 @@ public struct SettingsView: View {
 
                 insetDivider
 
-                settingsIconRow("Active Window", icon: "sun.max.fill", iconColor: JotTheme.warning) {
-                    HStack(spacing: 5) {
-                        Menu {
-                            ForEach(5...20, id: \.self) { hour in
-                                Button {
-                                    model.settings.activeWindowStartHour = hour
-                                    if model.settings.activeWindowEndHour <= hour {
-                                        model.settings.activeWindowEndHour = min(23, hour + 1)
-                                    }
-                                } label: {
-                                    if model.settings.activeWindowStartHour == hour {
-                                        Label(formatHour(hour), systemImage: "checkmark")
-                                    } else {
-                                        Text(formatHour(hour))
-                                    }
+                settingsIconRow("Start Time", icon: "sunrise.fill", iconColor: JotTheme.warning) {
+                    Menu {
+                        ForEach(5...20, id: \.self) { hour in
+                            Button {
+                                model.settings.activeWindowStartHour = hour
+                                if model.settings.activeWindowEndHour <= hour {
+                                    model.settings.activeWindowEndHour = min(23, hour + 1)
+                                }
+                            } label: {
+                                if model.settings.activeWindowStartHour == hour {
+                                    Label(formatHour(hour), systemImage: "checkmark")
+                                } else {
+                                    Text(formatHour(hour))
                                 }
                             }
-                        } label: {
-                            compactHourPill(formatHour(model.settings.activeWindowStartHour))
                         }
-                        .buttonStyle(.plain)
-
-                        Text("–")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(JotTheme.textTertiary)
-
-                        Menu {
-                            let minEnd = max(model.settings.activeWindowStartHour + 1, 8)
-                            ForEach(minEnd...23, id: \.self) { hour in
-                                Button {
-                                    model.settings.activeWindowEndHour = hour
-                                } label: {
-                                    if model.settings.activeWindowEndHour == hour {
-                                        Label(formatHour(hour), systemImage: "checkmark")
-                                    } else {
-                                        Text(formatHour(hour))
-                                    }
-                                }
-                            }
-                        } label: {
-                            compactHourPill(formatHour(model.settings.activeWindowEndHour))
-                        }
-                        .buttonStyle(.plain)
+                    } label: {
+                        menuPillLabel(formatHour(model.settings.activeWindowStartHour))
                     }
+                    .buttonStyle(.plain)
+                }
+
+                insetDivider
+
+                settingsIconRow("End Time", icon: "moon.fill", iconColor: JotTheme.indigo) {
+                    Menu {
+                        let minEnd = max(model.settings.activeWindowStartHour + 1, 8)
+                        ForEach(minEnd...23, id: \.self) { hour in
+                            Button {
+                                model.settings.activeWindowEndHour = hour
+                            } label: {
+                                if model.settings.activeWindowEndHour == hour {
+                                    Label(formatHour(hour), systemImage: "checkmark")
+                                } else {
+                                    Text(formatHour(hour))
+                                }
+                            }
+                        }
+                    } label: {
+                        menuPillLabel(formatHour(model.settings.activeWindowEndHour))
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 insetDivider
@@ -453,9 +451,9 @@ public struct SettingsView: View {
     private var promptModeFooter: String {
         switch model.settings.promptMode {
         case .externalFirst:
-            return "Uses your synced prompt feed first, falling back to curated prompts."
+            return "Uses prompts synced from your iCloud folder first, with built-in prompts as backup."
         case .curatedOnly:
-            return "Uses only the built-in curated prompt bank."
+            return "Uses only Jot's built-in prompts and your custom prompts."
         }
     }
 
@@ -497,31 +495,20 @@ public struct SettingsView: View {
     private func menuPillLabel(_ text: String) -> some View {
         HStack(spacing: 5) {
             Text(text)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(size: 14, weight: .medium).monospacedDigit())
                 .foregroundStyle(JotTheme.textSecondary)
                 .lineLimit(1)
             Image(systemName: "chevron.up.chevron.down")
                 .font(.system(size: 10.5, weight: .semibold))
                 .foregroundStyle(JotTheme.textTertiary)
         }
+        .fixedSize(horizontal: true, vertical: false)
         .padding(.horizontal, 10)
         .padding(.vertical, 5.5)
         .background(
             JotTheme.surfaceSubtle,
             in: RoundedRectangle(cornerRadius: 8, style: .continuous)
         )
-    }
-
-    private func compactHourPill(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 13.5, weight: .medium).monospacedDigit())
-            .foregroundStyle(JotTheme.accent)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 5)
-            .background(
-                JotTheme.accentSoft,
-                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-            )
     }
 
     private func languageCapsuleButton(_ language: PromptLanguage, label: String) -> some View {
@@ -564,9 +551,9 @@ public struct SettingsView: View {
     private func shortPromptModeLabel(_ mode: PromptMode) -> String {
         switch mode {
         case .externalFirst:
-            return "External + Curated"
+            return "Synced + Built-In"
         case .curatedOnly:
-            return "Curated Only"
+            return "Built-In Only"
         }
     }
 
