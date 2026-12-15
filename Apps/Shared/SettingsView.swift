@@ -8,6 +8,11 @@ public struct SettingsView: View {
     @Bindable var model: JotAppModel
     @State private var newPromptText: String = ""
     @State private var newPromptLanguage: PromptLanguage = .en
+    @State private var showStorageDetails = false
+    @State private var didRefreshSchedule = false
+    @State private var refreshResetTask: Task<Void, Never>?
+
+    private static let gapOptionsMinutes: [Int] = [30, 60, 90, 120, 180, 240, 360]
 
     public init(model: JotAppModel) {
         self.model = model
@@ -15,271 +20,575 @@ public struct SettingsView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
-                    JotSectionLabel("Prompt Source")
-                        .padding(.horizontal, 4)
-
-                    VStack(spacing: 0) {
-                        settingsRow("Source Mode") {
-                            Picker("", selection: $model.settings.promptMode) {
-                                ForEach(PromptMode.allCases, id: \.self) { mode in
-                                    Text(mode.label).tag(mode)
-                                }
-                            }
-                            .labelsHidden()
-                        }
-
-                        JotHairlineDivider()
-                            .padding(.leading, 16)
-
-                        settingsRow("Prompt Language") {
-                            Picker("", selection: $model.settings.languagePreference) {
-                                ForEach(PromptLanguagePreference.allCases, id: \.self) { pref in
-                                    Text(pref.label).tag(pref)
-                                }
-                            }
-                            .labelsHidden()
-                        }
-                    }
-                    .jotCard(padding: 0, cornerRadius: 16)
-                }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    JotSectionLabel("Schedule")
-                        .padding(.horizontal, 4)
-
-                    VStack(spacing: 0) {
-                        settingsRow("Prompts per day") {
-                            Stepper(
-                                "\(model.settings.promptsPerDay)",
-                                value: $model.settings.promptsPerDay,
-                                in: 0...8
-                            )
-                        }
-
-                        JotHairlineDivider()
-                            .padding(.leading, 16)
-
-                        settingsRow("Start hour") {
-                            Stepper(
-                                formatHour(model.settings.activeWindowStartHour),
-                                value: $model.settings.activeWindowStartHour,
-                                in: 5...20
-                            )
-                        }
-
-                        JotHairlineDivider()
-                            .padding(.leading, 16)
-
-                        settingsRow("End hour") {
-                            Stepper(
-                                formatHour(model.settings.activeWindowEndHour),
-                                value: $model.settings.activeWindowEndHour,
-                                in: max(model.settings.activeWindowStartHour + 1, 8)...23
-                            )
-                        }
-
-                        JotHairlineDivider()
-                            .padding(.leading, 16)
-
-                        settingsRow("Minimum gap") {
-                            Stepper(
-                                "\(model.settings.minimumGapMinutes) min",
-                                value: $model.settings.minimumGapMinutes,
-                                in: 30...360,
-                                step: 30
-                            )
-                        }
-
-                        JotHairlineDivider()
-                            .padding(.leading, 16)
-
-                        settingsRow("Mute notifications on this device") {
-                            Toggle("", isOn: $model.settings.notificationsMutedOnThisDevice)
-                                .labelsHidden()
-                                .tint(JotTheme.accent)
-                        }
-
-                        JotHairlineDivider()
-                            .padding(.leading, 16)
-
-                        settingsRow("Notifications") {
-                            if model.notificationPermissionGranted {
-                                HStack(spacing: 5) {
-                                    Circle()
-                                        .fill(JotTheme.successDot)
-                                        .frame(width: 6, height: 6)
-                                    Text("Enabled")
-                                        .font(.system(size: 12, weight: .medium))
-                                        .foregroundStyle(JotTheme.success)
-                                }
-                                .padding(.horizontal, 9)
-                                .padding(.vertical, 4)
-                                .background(JotTheme.successSoft, in: Capsule())
-                            } else {
-                                Button("Enable Notifications") {
-                                    model.requestNotificationPermission()
-                                }
-                                .font(.system(size: 13.5, weight: .semibold))
-                                .foregroundStyle(JotTheme.accent)
-                                .buttonStyle(.plain)
-                            }
-                        }
-
-                        JotHairlineDivider()
-                            .padding(.leading, 16)
-
-                        HStack {
-                            Button("Regenerate Today's Schedule") {
-                                model.regenerateTodaySchedule()
-                            }
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(JotTheme.accent)
-                            .buttonStyle(.plain)
-
-                            Spacer()
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                    }
-                    .jotCard(padding: 0, cornerRadius: 16)
-                }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    JotSectionLabel("Custom Prompts")
-                        .padding(.horizontal, 4)
-
-                    VStack(spacing: 0) {
-                        HStack(spacing: 8) {
-                            TextField("Add a custom prompt...", text: $newPromptText)
-                                .textFieldStyle(.plain)
-                                .font(.system(size: 14.5))
-                                .foregroundStyle(JotTheme.textPrimary)
-
-                            Picker("", selection: $newPromptLanguage) {
-                                Text("EN").tag(PromptLanguage.en)
-                                Text("ES").tag(PromptLanguage.es)
-                            }
-                            .labelsHidden()
-                            .frame(width: 66)
-
-                            Button {
-                                model.addCustomPrompt(text: newPromptText, language: newPromptLanguage)
-                                newPromptText = ""
-                            } label: {
-                                Text("Add")
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(.white)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 6)
-                                    .background(
-                                        newPromptText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                            ? JotTheme.borderStrong
-                                            : JotTheme.accent,
-                                        in: Capsule()
-                                    )
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(newPromptText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 11)
-
-                        ForEach(model.customPrompts) { item in
-                            JotHairlineDivider()
-                                .padding(.leading, 16)
-
-                            HStack(spacing: 10) {
-                                JotMetaChip(item.language.displayLabel, tint: JotTheme.indigo)
-                                Text(item.text)
-                                    .font(.system(size: 14.5))
-                                    .foregroundStyle(JotTheme.textPrimary)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                Button(role: .destructive) {
-                                    model.removeCustomPrompt(id: item.id)
-                                } label: {
-                                    Image(systemName: "trash")
-                                        .font(.system(size: 13))
-                                        .foregroundStyle(JotTheme.textTertiary)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 11)
-                        }
-                    }
-                    .jotCard(padding: 0, cornerRadius: 16)
-                }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    JotSectionLabel("Storage")
-                        .padding(.horizontal, 4)
-
-                    VStack(spacing: 0) {
-                        settingsRow("Sync Mode") {
-                            JotMetaChip(
-                                model.containerLocation.isICloud ? "iCloud Drive" : "Local Application Support",
-                                systemImage: model.containerLocation.isICloud ? "icloud" : "internaldrive",
-                                tint: model.containerLocation.isICloud ? JotTheme.accent : nil
-                            )
-                        }
-
-                        JotHairlineDivider()
-                            .padding(.leading, 16)
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Container Path")
-                                .font(.system(size: 14.5))
-                                .foregroundStyle(JotTheme.textPrimary)
-                            Text(model.containerLocation.rootURL.path)
-                                .font(.system(size: 12, design: .monospaced))
-                                .foregroundStyle(JotTheme.textSecondary)
-                                .textSelection(.enabled)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 11)
-
-                        #if os(macOS)
-                        JotHairlineDivider()
-                            .padding(.leading, 16)
-
-                        HStack {
-                            Button("Reveal Container in Finder") {
-                                NSWorkspace.shared.activateFileViewerSelecting([model.containerLocation.rootURL])
-                            }
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(JotTheme.accent)
-                            .buttonStyle(.plain)
-
-                            Spacer()
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                        #endif
-                    }
-                    .jotCard(padding: 0, cornerRadius: 16)
-                }
+            VStack(alignment: .leading, spacing: 22) {
+                promptsSection
+                scheduleSection
+                customPromptsSection
+                syncSection
             }
-            .padding(20)
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 36)
             .frame(maxWidth: 640, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
         .background(JotTheme.canvas.ignoresSafeArea())
         .navigationTitle("Settings")
+        .onDisappear {
+            refreshResetTask?.cancel()
+        }
     }
 
-    private func settingsRow<Content: View>(_ title: String, @ViewBuilder trailing: () -> Content) -> some View {
+    private var promptsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            JotSectionLabel("Prompts")
+                .padding(.horizontal, 6)
+
+            VStack(spacing: 0) {
+                settingsIconRow("Source", icon: "sparkles", iconColor: JotTheme.indigo) {
+                    Menu {
+                        ForEach(PromptMode.allCases, id: \.self) { mode in
+                            Button {
+                                model.settings.promptMode = mode
+                            } label: {
+                                if model.settings.promptMode == mode {
+                                    Label(shortPromptModeLabel(mode), systemImage: "checkmark")
+                                } else {
+                                    Text(shortPromptModeLabel(mode))
+                                }
+                            }
+                        }
+                    } label: {
+                        menuPillLabel(shortPromptModeLabel(model.settings.promptMode))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                insetDivider
+
+                settingsIconRow("Language", icon: "globe", iconColor: JotTheme.accent) {
+                    Menu {
+                        ForEach(PromptLanguagePreference.allCases, id: \.self) { pref in
+                            Button {
+                                model.settings.languagePreference = pref
+                            } label: {
+                                if model.settings.languagePreference == pref {
+                                    Label(shortLanguagePrefLabel(pref), systemImage: "checkmark")
+                                } else {
+                                    Text(shortLanguagePrefLabel(pref))
+                                }
+                            }
+                        }
+                    } label: {
+                        menuPillLabel(shortLanguagePrefLabel(model.settings.languagePreference))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .jotCard(padding: 0, cornerRadius: 16)
+
+            Text(promptModeFooter)
+                .font(.system(size: 12.5))
+                .foregroundStyle(JotTheme.textSecondary)
+                .padding(.horizontal, 8)
+        }
+    }
+
+    private var scheduleSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            JotSectionLabel("Schedule & Notifications")
+                .padding(.horizontal, 6)
+
+            VStack(spacing: 0) {
+                settingsIconRow("Notifications", icon: "bell.badge.fill", iconColor: JotTheme.recording) {
+                    if model.notificationPermissionGranted {
+                        HStack(spacing: 5) {
+                            Circle()
+                                .fill(JotTheme.successDot)
+                                .frame(width: 6, height: 6)
+                            Text("Enabled")
+                                .font(.system(size: 12.5, weight: .medium))
+                                .foregroundStyle(JotTheme.success)
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(JotTheme.successSoft, in: Capsule())
+                    } else {
+                        Button {
+                            model.requestNotificationPermission()
+                        } label: {
+                            Text("Enable")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 5)
+                                .background(JotTheme.accent, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                insetDivider
+
+                settingsIconRow("Mute This Device", icon: "bell.slash.fill", iconColor: JotTheme.textSecondary) {
+                    Toggle("", isOn: $model.settings.notificationsMutedOnThisDevice)
+                        .labelsHidden()
+                        .tint(JotTheme.accent)
+                        .fixedSize()
+                }
+
+                insetDivider
+
+                settingsIconRow("Daily Prompts", icon: "calendar.badge.clock", iconColor: JotTheme.accent) {
+                    HStack(spacing: 10) {
+                        Text("\(model.settings.promptsPerDay)")
+                            .font(.system(size: 15, weight: .medium).monospacedDigit())
+                            .foregroundStyle(JotTheme.textSecondary)
+                            .frame(minWidth: 16, alignment: .trailing)
+
+                        Stepper("", value: $model.settings.promptsPerDay, in: 0...8)
+                            .labelsHidden()
+                            .fixedSize()
+                    }
+                }
+
+                insetDivider
+
+                settingsIconRow("Active Window", icon: "sun.max.fill", iconColor: JotTheme.warning) {
+                    HStack(spacing: 5) {
+                        Menu {
+                            ForEach(5...20, id: \.self) { hour in
+                                Button {
+                                    model.settings.activeWindowStartHour = hour
+                                    if model.settings.activeWindowEndHour <= hour {
+                                        model.settings.activeWindowEndHour = min(23, hour + 1)
+                                    }
+                                } label: {
+                                    if model.settings.activeWindowStartHour == hour {
+                                        Label(formatHour(hour), systemImage: "checkmark")
+                                    } else {
+                                        Text(formatHour(hour))
+                                    }
+                                }
+                            }
+                        } label: {
+                            compactHourPill(formatHour(model.settings.activeWindowStartHour))
+                        }
+                        .buttonStyle(.plain)
+
+                        Text("–")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(JotTheme.textTertiary)
+
+                        Menu {
+                            let minEnd = max(model.settings.activeWindowStartHour + 1, 8)
+                            ForEach(minEnd...23, id: \.self) { hour in
+                                Button {
+                                    model.settings.activeWindowEndHour = hour
+                                } label: {
+                                    if model.settings.activeWindowEndHour == hour {
+                                        Label(formatHour(hour), systemImage: "checkmark")
+                                    } else {
+                                        Text(formatHour(hour))
+                                    }
+                                }
+                            }
+                        } label: {
+                            compactHourPill(formatHour(model.settings.activeWindowEndHour))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                insetDivider
+
+                settingsIconRow("Minimum Gap", icon: "hourglass", iconColor: JotTheme.indigo) {
+                    Menu {
+                        ForEach(Self.gapOptionsMinutes, id: \.self) { mins in
+                            Button {
+                                model.settings.minimumGapMinutes = mins
+                            } label: {
+                                if model.settings.minimumGapMinutes == mins {
+                                    Label(formatGap(mins), systemImage: "checkmark")
+                                } else {
+                                    Text(formatGap(mins))
+                                }
+                            }
+                        }
+                    } label: {
+                        menuPillLabel(formatGap(model.settings.minimumGapMinutes))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                insetDivider
+
+                Button {
+                    model.regenerateTodaySchedule()
+                    triggerScheduleRefreshedFeedback()
+                } label: {
+                    HStack(spacing: 12) {
+                        settingsIconTile("arrow.clockwise", color: JotTheme.accent)
+
+                        Text("Refresh Today's Schedule")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(JotTheme.accent)
+                            .lineLimit(1)
+
+                        Spacer()
+
+                        if didRefreshSchedule {
+                            HStack(spacing: 4) {
+                                Image(systemName: "checkmark.circle.fill")
+                                Text("Updated")
+                            }
+                            .font(.system(size: 12.5, weight: .medium))
+                            .foregroundStyle(JotTheme.success)
+                            .transition(.opacity)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .frame(minHeight: 46)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .jotCard(padding: 0, cornerRadius: 16)
+        }
+    }
+
+    private var customPromptsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                JotSectionLabel("Custom Prompts")
+                Spacer()
+                if !model.customPrompts.isEmpty {
+                    Text("\(model.customPrompts.count)")
+                        .font(.system(size: 12.5, weight: .medium).monospacedDigit())
+                        .foregroundStyle(JotTheme.textTertiary)
+                }
+            }
+            .padding(.horizontal, 6)
+
+            VStack(spacing: 0) {
+                TextField("Write a custom prompt…", text: $newPromptText, axis: .vertical)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 15))
+                    .foregroundStyle(JotTheme.textPrimary)
+                    .lineLimit(1...3)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+
+                JotHairlineDivider()
+
+                HStack(spacing: 10) {
+                    HStack(spacing: 2) {
+                        languageCapsuleButton(.en, label: "EN")
+                        languageCapsuleButton(.es, label: "ES")
+                    }
+                    .padding(2)
+                    .background(JotTheme.surfaceTrack, in: Capsule())
+
+                    Spacer()
+
+                    Button {
+                        model.addCustomPrompt(text: newPromptText, language: newPromptLanguage)
+                        newPromptText = ""
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "plus.circle.fill")
+                            Text("Add Prompt")
+                        }
+                        .font(.system(size: 13.5, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 13)
+                        .padding(.vertical, 6.5)
+                        .background(
+                            newPromptText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                ? JotTheme.borderStrong
+                                : JotTheme.accent,
+                            in: Capsule()
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(newPromptText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(JotTheme.surfaceSubtle.opacity(0.6))
+
+                ForEach(model.customPrompts) { item in
+                    JotHairlineDivider()
+
+                    HStack(spacing: 10) {
+                        JotMetaChip(item.language.displayLabel, tint: JotTheme.indigo)
+
+                        Text(item.text)
+                            .font(.system(size: 14.5))
+                            .foregroundStyle(JotTheme.textPrimary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        Button(role: .destructive) {
+                            model.removeCustomPrompt(id: item.id)
+                        } label: {
+                            Image(systemName: "minus.circle.fill")
+                                .font(.system(size: 18))
+                                .foregroundStyle(JotTheme.recording.opacity(0.85))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Delete prompt")
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 11)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .jotCard(padding: 0, cornerRadius: 16)
+        }
+    }
+
+    private var syncSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            JotSectionLabel("Sync")
+                .padding(.horizontal, 6)
+
+            VStack(spacing: 0) {
+                settingsIconRow(
+                    "iCloud Drive",
+                    icon: model.containerLocation.isICloud ? "icloud.fill" : "internaldrive.fill",
+                    iconColor: model.containerLocation.isICloud ? JotTheme.accent : JotTheme.textSecondary
+                ) {
+                    if model.containerLocation.isICloud {
+                        HStack(spacing: 5) {
+                            Circle()
+                                .fill(JotTheme.successDot)
+                                .frame(width: 6, height: 6)
+                            Text("Connected")
+                                .font(.system(size: 12.5, weight: .medium))
+                                .foregroundStyle(JotTheme.success)
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(JotTheme.successSoft, in: Capsule())
+                    } else {
+                        JotMetaChip("Local Only")
+                    }
+                }
+
+                #if os(macOS)
+                insetDivider
+
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting([model.containerLocation.rootURL])
+                } label: {
+                    HStack(spacing: 12) {
+                        settingsIconTile("folder.fill", color: JotTheme.accent)
+                        Text("Reveal Folder in Finder")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(JotTheme.accent)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(JotTheme.textTertiary)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .frame(minHeight: 46)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                #endif
+
+                insetDivider
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            showStorageDetails.toggle()
+                        }
+                    } label: {
+                        HStack(spacing: 12) {
+                            settingsIconTile("externaldrive.fill", color: JotTheme.textSecondary)
+                            Text("Storage Details")
+                                .font(.system(size: 15))
+                                .foregroundStyle(JotTheme.textPrimary)
+                            Spacer()
+                            Image(systemName: showStorageDetails ? "chevron.up" : "chevron.down")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(JotTheme.textTertiary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+
+                    if showStorageDetails {
+                        Text(model.containerLocation.rootURL.path)
+                            .font(.system(size: 11.5, design: .monospaced))
+                            .foregroundStyle(JotTheme.textSecondary)
+                            .textSelection(.enabled)
+                            .padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(
+                                JotTheme.surfaceSubtle,
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            )
+                            .padding(.leading, 40)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .frame(minHeight: 46)
+            }
+            .jotCard(padding: 0, cornerRadius: 16)
+        }
+    }
+
+    private var insetDivider: some View {
+        JotHairlineDivider()
+            .padding(.leading, 56)
+    }
+
+    private var promptModeFooter: String {
+        switch model.settings.promptMode {
+        case .externalFirst:
+            return "Uses your synced prompt feed first, falling back to curated prompts."
+        case .curatedOnly:
+            return "Uses only the built-in curated prompt bank."
+        }
+    }
+
+    private func settingsIconTile(_ symbol: String, color: Color) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(color)
+                .frame(width: 28, height: 28)
+
+            Image(systemName: symbol)
+                .font(.system(size: 13.5, weight: .semibold))
+                .foregroundStyle(.white)
+        }
+    }
+
+    private func settingsIconRow<Content: View>(
+        _ title: String,
+        icon: String,
+        iconColor: Color,
+        @ViewBuilder trailing: () -> Content
+    ) -> some View {
         HStack(spacing: 12) {
+            settingsIconTile(icon, color: iconColor)
+
             Text(title)
-                .font(.system(size: 14.5))
+                .font(.system(size: 15))
                 .foregroundStyle(JotTheme.textPrimary)
-            Spacer()
+                .lineLimit(1)
+
+            Spacer(minLength: 8)
+
             trailing()
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 11)
+        .padding(.vertical, 9)
+        .frame(minHeight: 46)
+    }
+
+    private func menuPillLabel(_ text: String) -> some View {
+        HStack(spacing: 5) {
+            Text(text)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(JotTheme.textSecondary)
+                .lineLimit(1)
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(JotTheme.textTertiary)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5.5)
+        .background(
+            JotTheme.surfaceSubtle,
+            in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+        )
+    }
+
+    private func compactHourPill(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 13.5, weight: .medium).monospacedDigit())
+            .foregroundStyle(JotTheme.accent)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
+            .background(
+                JotTheme.accentSoft,
+                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+            )
+    }
+
+    private func languageCapsuleButton(_ language: PromptLanguage, label: String) -> some View {
+        let isSelected = newPromptLanguage == language
+        return Button {
+            withAnimation(.easeInOut(duration: 0.14)) {
+                newPromptLanguage = language
+            }
+        } label: {
+            Text(label)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(isSelected ? JotTheme.textPrimary : JotTheme.textSecondary)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 5)
+                .background {
+                    if isSelected {
+                        Capsule()
+                            .fill(JotTheme.surface)
+                            .shadow(color: Color.black.opacity(0.08), radius: 2, x: 0, y: 1)
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func triggerScheduleRefreshedFeedback() {
+        withAnimation(.easeInOut(duration: 0.16)) {
+            didRefreshSchedule = true
+        }
+        refreshResetTask?.cancel()
+        refreshResetTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.2)) {
+                didRefreshSchedule = false
+            }
+        }
+    }
+
+    private func shortPromptModeLabel(_ mode: PromptMode) -> String {
+        switch mode {
+        case .externalFirst:
+            return "External + Curated"
+        case .curatedOnly:
+            return "Curated Only"
+        }
+    }
+
+    private func shortLanguagePrefLabel(_ pref: PromptLanguagePreference) -> String {
+        switch pref {
+        case .mixedEnglishSpanish:
+            return "English & Spanish"
+        case .englishOnly:
+            return "English Only"
+        }
+    }
+
+    private func formatGap(_ minutes: Int) -> String {
+        if minutes < 60 {
+            return "\(minutes) min"
+        }
+        if minutes % 60 == 0 {
+            let hrs = minutes / 60
+            return "\(hrs) hr"
+        }
+        let hrs = Double(minutes) / 60.0
+        return String(format: "%.1f hr", hrs)
     }
 
     private func formatHour(_ hour: Int) -> String {
