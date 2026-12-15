@@ -71,9 +71,12 @@ final class CapturePanelController {
     }
 
     private func createPanel() {
-        let hostingView = NSHostingView(rootView: CaptureView(model: model, isCompact: true))
+        let rootView = CaptureView(model: model, isCompact: true)
+            .preferredColorScheme(.light)
+            .tint(JotTheme.accent)
+        let hostingView = NSHostingView(rootView: rootView)
         let newPanel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: 360),
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 410),
             styleMask: [.titled, .closable, .nonactivatingPanel, .fullSizeContentView],
             backing: .buffered,
             defer: false
@@ -81,6 +84,8 @@ final class CapturePanelController {
         newPanel.title = "Quick Jot"
         newPanel.titleVisibility = .hidden
         newPanel.titlebarAppearsTransparent = true
+        newPanel.appearance = NSAppearance(named: .aqua)
+        newPanel.backgroundColor = NSColor(red: 0.980, green: 0.980, blue: 0.984, alpha: 1.0)
         newPanel.isFloatingPanel = true
         newPanel.level = .floating
         newPanel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]

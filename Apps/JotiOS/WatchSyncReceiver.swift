@@ -36,7 +36,8 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
     func syncToWatch(
         activePrompt: PromptItem?,
         browseablePrompts: [PromptItem],
-        records: [CaptureRecord]
+        records: [CaptureRecord],
+        hasLoadedRecords: Bool = true
     ) {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
@@ -71,7 +72,7 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
             historyEntries.removeLast()
         }
 
-        if historyEntries.isEmpty {
+        if historyEntries.isEmpty, hasLoadedRecords {
             context["history_json"] = "[]"
         }
 
@@ -160,7 +161,8 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
             syncToWatch(
                 activePrompt: nil,
                 browseablePrompts: targetModel.browseablePrompts,
-                records: targetModel.records
+                records: targetModel.records,
+                hasLoadedRecords: targetModel.hasCompletedInitialLoad || !targetModel.records.isEmpty
             )
         }
     }
@@ -190,14 +192,16 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
             self.syncToWatch(
                 activePrompt: nil,
                 browseablePrompts: targetModel.browseablePrompts,
-                records: targetModel.records
+                records: targetModel.records,
+                hasLoadedRecords: targetModel.hasCompletedInitialLoad || !targetModel.records.isEmpty
             )
             await self.processStagedInbox()
             await targetModel.refreshAsync()
             self.syncToWatch(
                 activePrompt: nil,
                 browseablePrompts: targetModel.browseablePrompts,
-                records: targetModel.records
+                records: targetModel.records,
+                hasLoadedRecords: targetModel.hasCompletedInitialLoad || !targetModel.records.isEmpty
             )
         }
     }
@@ -226,7 +230,8 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
                 self.syncToWatch(
                     activePrompt: nil,
                     browseablePrompts: targetModel.browseablePrompts,
-                    records: targetModel.records
+                    records: targetModel.records,
+                    hasLoadedRecords: targetModel.hasCompletedInitialLoad || !targetModel.records.isEmpty
                 )
             }
         }

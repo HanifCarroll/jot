@@ -21,7 +21,7 @@ struct JotmacOSApp: App {
 
         Window("Jot", id: "main") {
             MacMainWindowView(model: coordinator.model)
-                .frame(minWidth: 680, minHeight: 480)
+                .frame(minWidth: 700, minHeight: 500)
         }
     }
 }
@@ -78,26 +78,82 @@ private enum MacSidebarTab: String, CaseIterable, Identifiable {
 
 private struct MacMainWindowView: View {
     @Bindable var model: JotAppModel
-    @State private var selection: MacSidebarTab? = .capture
+    @State private var selection: MacSidebarTab = .capture
 
     var body: some View {
-        NavigationSplitView {
-            List(MacSidebarTab.allCases, selection: $selection) { tab in
-                Label(tab.rawValue, systemImage: tab.systemImage)
-                    .tag(tab)
-            }
-            .navigationSplitViewColumnWidth(min: 160, ideal: 185)
-        } detail: {
-            switch selection ?? .capture {
-            case .capture:
-                CaptureView(model: model, isCompact: false)
-            case .history:
-                NavigationStack {
-                    HistoryListView(model: model)
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Image(systemName: "waveform")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(JotTheme.accent)
+                        .frame(width: 22, height: 22)
+                        .background(JotTheme.accentSoft, in: RoundedRectangle(cornerRadius: 6))
+
+                    Text("Jot")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(JotTheme.textPrimary)
+
+                    Spacer()
                 }
-            case .settings:
-                SettingsView(model: model)
+                .padding(.horizontal, 10)
+                .padding(.top, 14)
+                .padding(.bottom, 10)
+
+                ForEach(MacSidebarTab.allCases) { tab in
+                    let isSelected = selection == tab
+                    Button {
+                        selection = tab
+                    } label: {
+                        HStack(spacing: 9) {
+                            Image(systemName: tab.systemImage)
+                                .font(.system(size: 12.5, weight: .medium))
+                                .foregroundStyle(isSelected ? JotTheme.accent : JotTheme.textSecondary)
+                                .frame(width: 16)
+
+                            Text(tab.rawValue)
+                                .font(.system(size: 13, weight: isSelected ? .semibold : .medium))
+                                .foregroundStyle(isSelected ? JotTheme.textPrimary : JotTheme.textSecondary)
+
+                            Spacer()
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(
+                            isSelected ? JotTheme.surfaceSelected : Color.clear,
+                            in: RoundedRectangle(cornerRadius: 7)
+                        )
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Spacer()
             }
+            .padding(.horizontal, 10)
+            .frame(width: 185)
+            .background(JotTheme.surfaceSubtle)
+
+            Rectangle()
+                .fill(JotTheme.border)
+                .frame(width: 0.75)
+
+            Group {
+                switch selection {
+                case .capture:
+                    CaptureView(model: model, isCompact: false)
+                case .history:
+                    NavigationStack {
+                        HistoryListView(model: model)
+                    }
+                case .settings:
+                    SettingsView(model: model)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(JotTheme.canvas)
         }
+        .preferredColorScheme(.light)
+        .tint(JotTheme.accent)
     }
 }

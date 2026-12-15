@@ -7,6 +7,7 @@ import Observation
 public final class JotAppModel {
     public private(set) var containerLocation: ContainerLocation
     public private(set) var records: [CaptureRecord] = []
+    public private(set) var hasCompletedInitialLoad: Bool = false
     public private(set) var schedule: PromptSchedule?
     public private(set) var customPrompts: [PromptItem] = []
     public private(set) var browseablePrompts: [PromptItem] = []
@@ -44,6 +45,7 @@ public final class JotAppModel {
     private var refreshTimer: Timer?
     private var toastClearTask: Task<Void, Never>?
     private var containerResolutionTask: Task<Void, Never>?
+    private var isContainerResolved: Bool = false
     private var refreshTask: Task<Void, Never>?
 
     private static let settingsDefaultsKey = "JotAppSettingsV1"
@@ -59,6 +61,7 @@ public final class JotAppModel {
         self.promptStore = initialPromptStore
         self.promptScheduler = PromptScheduler(promptStore: initialPromptStore)
         self.settings = Self.loadSettings()
+        self.records = Self.loadCachedRecords()
 
         configureNotificationManager()
         #if os(iOS)
@@ -129,7 +132,8 @@ public final class JotAppModel {
             promptScheduler = PromptScheduler(promptStore: promptStore)
         }
 
-        await refreshAsync()
+        isContainerResolved = true
+        await performRefresh()
     }
 
     private func ensureContainerResolved() async {
@@ -167,6 +171,14 @@ public final class JotAppModel {
     }
 
     public func refreshAsync() async {
+        if !isContainerResolved {
+            await containerResolutionTask?.value
+            return
+        }
+        await performRefresh()
+    }
+
+    private func performRefresh() async {
         if let active = refreshTask {
             await active.value
             return
@@ -213,7 +225,11 @@ public final class JotAppModel {
 
             if let loadedRecords = loaded.records {
                 records = loadedRecords
+                Task.detached(priority: .utility) {
+                    Self.saveCachedRecords(loadedRecords)
+                }
             }
+            hasCompletedInitialLoad = true
             customPrompts = loaded.customPrompts
             if let loadedSchedule = loaded.schedule {
                 schedule = loadedSchedule
@@ -517,6 +533,11 @@ public final class JotAppModel {
         do {
             try captureStore.deleteCapture(id: record.id)
             try statusStore.deleteStatus(id: record.id)
+            records.removeAll { $0.id == record.id }
+            let updatedRecords = records
+            Task.detached(priority: .utility) {
+                Self.saveCachedRecords(updatedRecords)
+            }
             refresh()
         } catch {
             errorMessage = error.localizedDescription
@@ -636,5 +657,38 @@ public final class JotAppModel {
             return JotSettings()
         }
         return decoded
+    }
+
+    nonisolated private static func cachedRecordsURL(fileManager: FileManager = .default) -> URL {
+        let appSupport = (try? fileManager.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        )) ?? fileManager.temporaryDirectory
+        return appSupport
+            .appendingPathComponent("Jot", isDirectory: true)
+            .appendingPathComponent("cached_records.json")
+    }
+
+    nonisolated private static func loadCachedRecords() -> [CaptureRecord] {
+        let url = cachedRecordsURL()
+        guard let data = try? Data(contentsOf: url),
+              let decoded = try? JotJSONCodec.decode([CaptureRecord].self, from: data) else {
+            return []
+        }
+        return decoded
+    }
+
+    nonisolated private static func saveCachedRecords(_ records: [CaptureRecord]) {
+        let fm = FileManager.default
+        let url = cachedRecordsURL(fileManager: fm)
+        do {
+            try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let data = try JotJSONCodec.encode(records)
+            try data.write(to: url, options: [.atomic])
+        } catch {
+            // Best-effort local cache; iCloud container remains source of truth.
+        }
     }
 }

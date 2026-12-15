@@ -17,12 +17,23 @@ public struct HistoryListView: View {
 
     public var body: some View {
         Group {
-            if model.records.isEmpty {
+            if model.records.isEmpty && !model.hasCompletedInitialLoad {
+                VStack(spacing: 10) {
+                    ProgressView()
+                    Text("Loading History…")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(JotTheme.textSecondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(JotTheme.canvas.ignoresSafeArea())
+            } else if model.records.isEmpty {
                 ContentUnavailableView(
                     "No Captures Yet",
                     systemImage: "waveform",
                     description: Text("Voice recordings and text notes you capture appear here with their import status.")
                 )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(JotTheme.canvas.ignoresSafeArea())
             } else {
                 List {
                     ForEach(model.records) { record in
@@ -34,8 +45,14 @@ public struct HistoryListView: View {
                             onRetry: { model.retryImport(for: record) },
                             onDelete: { recordPendingDelete = record }
                         )
+                        .listRowBackground(JotTheme.surface)
+                        .listRowSeparatorTint(JotTheme.border)
+                        .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
                     }
                 }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .background(JotTheme.canvas.ignoresSafeArea())
                 .refreshable {
                     model.refresh()
                 }
@@ -78,17 +95,31 @@ private struct HistoryRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: record.capture.kind == .voice ? "mic.fill" : "text.alignleft")
-                    .foregroundStyle(record.capture.kind == .voice ? Color.red : Color.accentColor)
-                    .frame(width: 20)
+            HStack(alignment: .top, spacing: 11) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 7)
+                        .fill(record.capture.kind == .voice ? JotTheme.recordingSoft : JotTheme.accentSoft)
+                        .frame(width: 28, height: 28)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 7)
+                                .strokeBorder(
+                                    (record.capture.kind == .voice ? JotTheme.recording : JotTheme.accent).opacity(0.18),
+                                    lineWidth: 0.75
+                                )
+                        )
+
+                    Image(systemName: record.capture.kind == .voice ? "mic.fill" : "text.alignleft")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(record.capture.kind == .voice ? JotTheme.recording : JotTheme.accent)
+                }
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(record.displayTitle)
-                        .font(.headline)
+                        .font(.system(size: 14.5, weight: .semibold))
+                        .foregroundStyle(JotTheme.textPrimary)
                         .lineLimit(2)
 
-                    HStack(spacing: 8) {
+                    HStack(spacing: 6) {
                         Text(formatHistoryDate(record.capture.createdAt))
                         Text("·")
                         Text(record.capture.device)
@@ -97,77 +128,93 @@ private struct HistoryRow: View {
                             Text(formatHistoryDuration(duration))
                         }
                     }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 11.5).monospacedDigit())
+                    .foregroundStyle(JotTheme.textTertiary)
 
-                    if let prompt = record.capture.promptText {
+                    if let prompt = record.capture.promptText, !prompt.isEmpty {
                         Text("Prompt: \(prompt)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(.system(size: 12.5))
+                            .foregroundStyle(JotTheme.textSecondary)
                             .lineLimit(2)
                     }
 
                     if let preview = record.readableContent {
                         Text(preview)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .font(.system(size: 13))
+                            .foregroundStyle(JotTheme.textSecondary)
                             .lineLimit(2)
                     }
                 }
 
-                Spacer()
+                Spacer(minLength: 8)
 
                 if record.capture.kind == .voice {
                     Button(action: onTogglePlay) {
-                        Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                            .font(.title2)
+                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(isPlaying ? JotTheme.accent : JotTheme.textSecondary)
+                            .frame(width: 30, height: 30)
+                            .background(isPlaying ? JotTheme.accentSoft : JotTheme.surfaceSubtle, in: Circle())
+                            .overlay(
+                                Circle()
+                                    .strokeBorder(isPlaying ? JotTheme.accentBorder : JotTheme.border, lineWidth: 0.75)
+                            )
                     }
                     .buttonStyle(.borderless)
                     .help(isPlaying ? "Pause playback" : "Play recording")
                 }
             }
 
-            HStack(spacing: 8) {
-                HistoryStatusBadge(state: record.effectiveState)
+            HStack(spacing: 7) {
+                JotStatusPill(state: record.effectiveState)
 
                 if let taskCount = record.status?.thingsTasksAdded, taskCount > 0 {
-                    Label("\(taskCount) \(taskCount == 1 ? "task" : "tasks")", systemImage: "checklist")
-                        .font(.caption2.weight(.medium))
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(Color.blue.opacity(0.12), in: Capsule())
-                        .foregroundStyle(.blue)
+                    JotMetaChip(
+                        "\(taskCount) \(taskCount == 1 ? "task" : "tasks")",
+                        systemImage: "checklist",
+                        tint: JotTheme.accent
+                    )
                 }
 
                 Spacer()
 
                 if record.readableContent != nil {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 3) {
                         Image(systemName: "doc.text")
                         Text("Transcript")
                     }
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(JotTheme.textTertiary)
                 }
 
                 if record.effectiveState == .failed {
                     Button("Retry", action: onRetry)
-                        .font(.caption.weight(.semibold))
-                        .buttonStyle(.bordered)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(JotTheme.accent)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(JotTheme.accentSoft, in: RoundedRectangle(cornerRadius: 6))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .strokeBorder(JotTheme.accentBorder, lineWidth: 0.75)
+                        )
+                        .buttonStyle(.borderless)
                 }
 
                 Image(systemName: "chevron.right")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(JotTheme.textTertiary)
             }
+            .padding(.leading, 39)
 
             if record.effectiveState == .failed, let error = record.status?.error, !error.isEmpty {
                 Text(error)
-                    .font(.caption)
-                    .foregroundStyle(.red)
+                    .font(.system(size: 12))
+                    .foregroundStyle(JotTheme.recording)
+                    .padding(.leading, 39)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 2)
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpen)
         .swipeActions(edge: .trailing) {
@@ -206,43 +253,25 @@ private struct CaptureDetailView: View {
         return record.capture.durationSeconds ?? 0
     }
 
+    private var playbackProgress: Double {
+        guard totalPlaybackDuration > 0 else { return 0 }
+        return min(1, max(0, currentPlaybackTime / totalPlaybackDuration))
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: record.capture.kind == .voice ? "mic.fill" : "text.alignleft")
-                            .font(.title3)
-                            .foregroundStyle(record.capture.kind == .voice ? Color.red : Color.accentColor)
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(record.displayTitle)
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(JotTheme.textPrimary)
 
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(record.displayTitle)
-                                .font(.title3.weight(.semibold))
-
-                            HStack(spacing: 8) {
-                                Text(formatHistoryDate(record.capture.createdAt))
-                                Text("·")
-                                Text(record.capture.device)
-                                if let duration = record.capture.durationSeconds {
-                                    Text("·")
-                                    Text(formatHistoryDuration(duration))
-                                }
-                            }
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        }
-                    }
-
-                    HStack(spacing: 8) {
-                        HistoryStatusBadge(state: record.effectiveState)
-
-                        if let taskCount = record.status?.thingsTasksAdded, taskCount > 0 {
-                            Label("\(taskCount) \(taskCount == 1 ? "task" : "tasks")", systemImage: "checklist")
-                                .font(.caption2.weight(.medium))
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 3)
-                                .background(Color.blue.opacity(0.12), in: Capsule())
-                                .foregroundStyle(.blue)
+                    HStack(spacing: 6) {
+                        JotStatusPill(state: record.effectiveState)
+                        JotMetaChip(formatHistoryDate(record.capture.createdAt))
+                        JotMetaChip(record.capture.device)
+                        if let duration = record.capture.durationSeconds {
+                            JotMetaChip(formatHistoryDuration(duration))
                         }
 
                         Spacer()
@@ -251,30 +280,46 @@ private struct CaptureDetailView: View {
                             Button("Retry") {
                                 model.retryImport(for: record)
                             }
-                            .font(.caption.weight(.semibold))
-                            .buttonStyle(.bordered)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(JotTheme.accent)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(JotTheme.accentSoft, in: RoundedRectangle(cornerRadius: 6))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .strokeBorder(JotTheme.accentBorder, lineWidth: 0.75)
+                            )
+                            .buttonStyle(.plain)
                         }
                     }
 
                     if record.effectiveState == .failed, let error = record.status?.error, !error.isEmpty {
                         Text(error)
-                            .font(.caption)
-                            .foregroundStyle(.red)
+                            .font(.system(size: 12.5))
+                            .foregroundStyle(JotTheme.recording)
+                            .padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(JotTheme.recordingSoft, in: RoundedRectangle(cornerRadius: 8))
                     }
                 }
+                .padding(.bottom, 2)
 
                 if let prompt = record.capture.promptText,
                    !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Prompt")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        Text(prompt)
-                            .font(.subheadline)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(alignment: .top, spacing: 12) {
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(JotTheme.accent)
+                            .frame(width: 3)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            JotSectionLabel("Prompt")
+                            Text(prompt)
+                                .font(.system(size: 14))
+                                .foregroundStyle(JotTheme.textPrimary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
-                    .padding(12)
-                    .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+                    .jotCard(padding: 14)
                 }
 
                 if record.capture.kind == .voice {
@@ -282,53 +327,78 @@ private struct CaptureDetailView: View {
                         Button {
                             model.togglePlayback(for: record)
                         } label: {
-                            Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                                .font(.largeTitle)
+                            Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 36, height: 36)
+                                .background(JotTheme.accent, in: Circle())
                         }
-                        .buttonStyle(.borderless)
+                        .buttonStyle(.plain)
                         .accessibilityLabel(isPlaying ? "Pause playback" : "Play recording")
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(isPlaying ? "Playing Audio" : "Audio Recording")
-                                .font(.subheadline.weight(.medium))
-                            Text("\(formatHistoryDuration(currentPlaybackTime)) / \(formatHistoryDuration(totalPlaybackDuration))")
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                        }
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text(isPlaying ? "Playing Audio" : "Audio Recording")
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(JotTheme.textPrimary)
+                                Spacer()
+                                Text("\(formatHistoryDuration(currentPlaybackTime)) / \(formatHistoryDuration(totalPlaybackDuration))")
+                                    .font(.system(size: 11.5).monospacedDigit())
+                                    .foregroundStyle(JotTheme.textTertiary)
+                            }
 
-                        Spacer()
+                            GeometryReader { geo in
+                                ZStack(alignment: .leading) {
+                                    Capsule()
+                                        .fill(JotTheme.border)
+                                    Capsule()
+                                        .fill(JotTheme.accent)
+                                        .frame(width: geo.size.width * playbackProgress)
+                                }
+                            }
+                            .frame(height: 3.5)
+                        }
                     }
-                    .padding(12)
-                    .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+                    .jotCard(padding: 14)
                 }
 
                 if !record.createdTasks.isEmpty || (record.status?.thingsTasksAdded ?? 0) > 0 {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label("Tasks Added to Things", systemImage: "checklist")
-                            .font(.headline)
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack {
+                            JotSectionLabel("Tasks Added to Things", systemImage: "checklist")
+                            Spacer()
+                            if !record.createdTasks.isEmpty {
+                                Text("\(record.createdTasks.count)")
+                                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                                    .foregroundStyle(JotTheme.textTertiary)
+                            }
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
+
+                        JotHairlineDivider()
 
                         if !record.createdTasks.isEmpty {
-                            ForEach(record.createdTasks) { task in
-                                VStack(alignment: .leading, spacing: 6) {
-                                    HStack(alignment: .top, spacing: 8) {
+                            ForEach(Array(record.createdTasks.enumerated()), id: \.element.id) { index, task in
+                                VStack(alignment: .leading, spacing: 8) {
+                                    HStack(alignment: .top, spacing: 9) {
                                         Image(systemName: "circle")
-                                            .font(.caption)
-                                            .foregroundStyle(.blue)
-                                            .padding(.top, 3)
+                                            .font(.system(size: 12, weight: .semibold))
+                                            .foregroundStyle(JotTheme.accent)
+                                            .padding(.top, 2.5)
 
                                         Text(task.title)
-                                            .font(.subheadline.weight(.medium))
+                                            .font(.system(size: 14, weight: .medium))
+                                            .foregroundStyle(JotTheme.textPrimary)
                                             .frame(maxWidth: .infinity, alignment: .leading)
                                             .textSelection(.enabled)
                                     }
 
                                     if let neonPrompt = task.neonPrompt,
                                        !neonPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                                        VStack(alignment: .leading, spacing: 4) {
+                                        VStack(alignment: .leading, spacing: 5) {
                                             HStack {
-                                                Text("Neon prompt")
-                                                    .font(.caption2.weight(.semibold))
-                                                    .foregroundStyle(.secondary)
+                                                JotSectionLabel("Neon prompt")
                                                 Spacer()
                                                 Button {
                                                     copyNeonPrompt(neonPrompt, taskTitle: task.title)
@@ -337,59 +407,94 @@ private struct CaptureDetailView: View {
                                                         copiedPromptTaskTitle == task.title ? "Copied" : "Copy",
                                                         systemImage: copiedPromptTaskTitle == task.title ? "checkmark" : "doc.on.doc"
                                                     )
-                                                    .font(.caption2)
+                                                    .font(.system(size: 11, weight: .medium))
+                                                    .foregroundStyle(copiedPromptTaskTitle == task.title ? JotTheme.success : JotTheme.textSecondary)
                                                 }
-                                                .buttonStyle(.borderless)
+                                                .buttonStyle(.plain)
                                             }
 
                                             Text(neonPrompt)
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
+                                                .font(.system(size: 12.5))
+                                                .foregroundStyle(JotTheme.textSecondary)
                                                 .frame(maxWidth: .infinity, alignment: .leading)
                                                 .textSelection(.enabled)
                                         }
-                                        .padding(8)
-                                        .background(.background.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
-                                        .padding(.leading, 20)
+                                        .padding(10)
+                                        .background(JotTheme.surfaceSubtle, in: RoundedRectangle(cornerRadius: 8))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 8)
+                                                .strokeBorder(JotTheme.border, lineWidth: 0.75)
+                                        )
+                                        .padding(.leading, 21)
                                     }
+                                }
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 11)
+
+                                if index < record.createdTasks.count - 1 {
+                                    JotHairlineDivider()
                                 }
                             }
                         } else if let count = record.status?.thingsTasksAdded, count > 0 {
                             Text("\(count) \(count == 1 ? "task" : "tasks") added to Things.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .font(.system(size: 13.5))
+                                .foregroundStyle(JotTheme.textSecondary)
+                                .padding(14)
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(14)
-                    .background(Color.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                    .jotCard(padding: 0, cornerRadius: 10)
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(record.capture.kind == .voice ? "Transcript" : "Note")
-                        .font(.headline)
-
-                    if let content = record.readableContent {
-                        Text(content)
-                            .font(.body)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .textSelection(.enabled)
-                    } else if record.effectiveState == .imported {
-                        Text("No transcript was saved for this capture.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text("Transcript will appear here once this recording finishes importing.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        JotSectionLabel(record.capture.kind == .voice ? "Transcript" : "Note")
+                        Spacer()
+                        if let content = record.readableContent {
+                            Button {
+                                copyToClipboard(content)
+                            } label: {
+                                Label(
+                                    didCopy ? "Copied" : "Copy",
+                                    systemImage: didCopy ? "checkmark" : "doc.on.doc"
+                                )
+                                .font(.system(size: 11.5, weight: .medium))
+                                .foregroundStyle(didCopy ? JotTheme.success : JotTheme.textSecondary)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+
+                    JotHairlineDivider()
+
+                    Group {
+                        if let content = record.readableContent {
+                            Text(content)
+                                .font(.system(size: 15))
+                                .lineSpacing(5)
+                                .foregroundStyle(JotTheme.textPrimary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .textSelection(.enabled)
+                        } else if record.effectiveState == .imported {
+                            Text("No transcript was saved for this capture.")
+                                .font(.system(size: 13.5))
+                                .foregroundStyle(JotTheme.textSecondary)
+                        } else {
+                            Text("Transcript will appear here once this recording finishes importing.")
+                                .font(.system(size: 13.5))
+                                .foregroundStyle(JotTheme.textSecondary)
+                        }
+                    }
+                    .padding(14)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
-                .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
+                .jotCard(padding: 0, cornerRadius: 10)
             }
-            .padding()
+            .padding(20)
+            .frame(maxWidth: 680, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
+        .background(JotTheme.canvas.ignoresSafeArea())
         .navigationTitle(record.capture.kind == .voice ? "Voice Note" : "Text Note")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -442,26 +547,6 @@ private struct CaptureDetailView: View {
                 copiedPromptTaskTitle = nil
             }
         }
-    }
-}
-
-private struct HistoryStatusBadge: View {
-    let state: ImportState
-
-    var body: some View {
-        let (label, color): (String, Color) = switch state {
-        case .pending: ("Pending", .secondary)
-        case .importing: ("Importing", .blue)
-        case .imported: ("Imported", .green)
-        case .failed: ("Failed", .red)
-        }
-
-        Text(label)
-            .font(.caption2.weight(.semibold))
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .background(color.opacity(0.14), in: Capsule())
-            .foregroundStyle(color)
     }
 }
 

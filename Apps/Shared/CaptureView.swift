@@ -34,19 +34,14 @@ public struct CaptureView: View {
     public var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: isCompact ? 14 : 20) {
+                VStack(spacing: isCompact ? 12 : 16) {
                     Color.clear
                         .frame(height: 0)
                         .id("capture-top")
 
                     promptSection
 
-                    Picker("Capture Mode", selection: $mode) {
-                        Label("Voice", systemImage: "mic.fill").tag(CaptureKind.voice)
-                        Label("Text", systemImage: "text.alignleft").tag(CaptureKind.text)
-                    }
-                    .pickerStyle(.segmented)
-                    .disabled(model.recorder.state != .idle)
+                    JotModeSwitch(mode: $mode, disabled: model.recorder.state != .idle)
 
                     if mode == .voice {
                         voiceCaptureArea
@@ -55,20 +50,33 @@ public struct CaptureView: View {
                     }
 
                     if let toast = model.lastSavedMessage {
-                        Label(toast, systemImage: "checkmark.circle.fill")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(.green)
-                            .transition(.opacity.combined(with: .move(edge: .bottom)))
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 13, weight: .medium))
+                            Text(toast)
+                                .font(.system(size: 13, weight: .medium))
+                        }
+                        .foregroundStyle(JotTheme.success)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(JotTheme.successSoft, in: Capsule())
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(JotTheme.success.opacity(0.20), lineWidth: 0.75)
+                        )
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
 
                     if model.recorder.state == .idle && !model.browseablePrompts.isEmpty {
                         promptsListSection(proxy: proxy)
                     }
                 }
-                .padding(isCompact ? 16 : 24)
-                .frame(maxWidth: .infinity, alignment: .top)
+                .padding(isCompact ? 14 : 20)
+                .frame(maxWidth: isCompact ? .infinity : 640, alignment: .top)
+                .frame(maxWidth: .infinity)
             }
         }
+        .background(JotTheme.canvas.ignoresSafeArea())
         .animation(.easeInOut(duration: 0.2), value: model.lastSavedMessage)
         .onChange(of: mode) { _, newValue in
             if newValue == .text {
@@ -104,111 +112,148 @@ public struct CaptureView: View {
     @ViewBuilder
     private var promptSection: some View {
         if let selected = selectedPrompt {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    Text(selected.language.displayLabel)
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.accentColor.opacity(0.15), in: Capsule())
-                        .foregroundStyle(Color.accentColor)
+            HStack(alignment: .top, spacing: 12) {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(JotTheme.accent)
+                    .frame(width: 3)
 
-                    Text(selected.category.capitalized)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 6) {
+                        JotMetaChip(selected.language.displayLabel, tint: JotTheme.accent)
+                        JotMetaChip(selected.category.capitalized)
 
-                    Spacer()
+                        Spacer()
 
-                    Button("Clear") {
-                        selectedPrompt = nil
+                        Button("Clear") {
+                            selectedPrompt = nil
+                        }
+                        .font(.system(size: 12, weight: .medium))
+                        .buttonStyle(.plain)
+                        .foregroundStyle(JotTheme.textSecondary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(JotTheme.surfaceSubtle, in: RoundedRectangle(cornerRadius: 6))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .strokeBorder(JotTheme.border, lineWidth: 0.75)
+                        )
+                        .disabled(model.recorder.state != .idle)
                     }
-                    .font(.caption)
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(.secondary)
-                    .disabled(model.recorder.state != .idle)
-                }
 
-                Text(selected.text)
-                    .font(isCompact ? .callout.weight(.medium) : .title3.weight(.medium))
-                    .fixedSize(horizontal: false, vertical: true)
+                    Text(selected.text)
+                        .font(isCompact ? .system(size: 14, weight: .medium) : .system(size: 16, weight: .medium))
+                        .foregroundStyle(JotTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+            .jotCard(padding: 14)
         } else if let slot = pinnedSlot {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    Text(slot.prompt.language.displayLabel)
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.accentColor.opacity(0.15), in: Capsule())
-                        .foregroundStyle(Color.accentColor)
+            HStack(alignment: .top, spacing: 12) {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(JotTheme.accent)
+                    .frame(width: 3)
 
-                    Text(slot.prompt.category.capitalized)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 6) {
+                        JotMetaChip(slot.prompt.language.displayLabel, tint: JotTheme.accent)
+                        JotMetaChip(slot.prompt.category.capitalized)
 
-                    Spacer()
+                        Spacer()
 
-                    Button {
-                        model.snoozeActivePrompt(minutes: 30)
-                    } label: {
-                        Image(systemName: "clock")
+                        Button {
+                            model.snoozeActivePrompt(minutes: 30)
+                        } label: {
+                            Image(systemName: "clock")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(JotTheme.textSecondary)
+                                .frame(width: 26, height: 24)
+                                .background(JotTheme.surfaceSubtle, in: RoundedRectangle(cornerRadius: 6))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .strokeBorder(JotTheme.border, lineWidth: 0.75)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .help("Snooze 30 minutes")
+
+                        Button {
+                            model.shuffleActivePrompt()
+                        } label: {
+                            Image(systemName: "shuffle")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(JotTheme.textSecondary)
+                                .frame(width: 26, height: 24)
+                                .background(JotTheme.surfaceSubtle, in: RoundedRectangle(cornerRadius: 6))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .strokeBorder(JotTheme.border, lineWidth: 0.75)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .help("Try another prompt")
+
+                        Button("Unprompted") {
+                            model.clearEngagedPromptSlot()
+                        }
+                        .font(.system(size: 12, weight: .medium))
+                        .buttonStyle(.plain)
+                        .foregroundStyle(JotTheme.textSecondary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(JotTheme.surfaceSubtle, in: RoundedRectangle(cornerRadius: 6))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .strokeBorder(JotTheme.border, lineWidth: 0.75)
+                        )
+                        .disabled(model.recorder.state != .idle)
                     }
-                    .buttonStyle(.borderless)
-                    .help("Snooze 30 minutes")
 
-                    Button {
-                        model.shuffleActivePrompt()
-                    } label: {
-                        Image(systemName: "shuffle")
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Try another prompt")
-
-                    Button("Unprompted") {
-                        model.clearEngagedPromptSlot()
-                    }
-                    .font(.caption)
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(.secondary)
-                    .disabled(model.recorder.state != .idle)
+                    Text(slot.prompt.text)
+                        .font(isCompact ? .system(size: 14, weight: .medium) : .system(size: 16, weight: .medium))
+                        .foregroundStyle(JotTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-
-                Text(slot.prompt.text)
-                    .font(isCompact ? .callout.weight(.medium) : .title3.weight(.medium))
-                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+            .jotCard(padding: 14)
         }
     }
 
     private var voiceCaptureArea: some View {
-        VStack(spacing: isCompact ? 16 : 22) {
+        VStack(spacing: isCompact ? 14 : 18) {
+            HStack {
+                recorderStatePill
+                Spacer()
+                Text(activePromptSelection == nil ? "Unprompted" : "Responding to Prompt")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(JotTheme.textTertiary)
+            }
+
             Text(formatDuration(model.recorder.elapsedSeconds))
-                .font(.system(size: isCompact ? 34 : 44, weight: .light, design: .monospaced))
-                .foregroundStyle(model.recorder.state == .recording ? .primary : .secondary)
+                .font(.system(size: isCompact ? 32 : 40, weight: .light, design: .monospaced))
+                .foregroundStyle(model.recorder.state == .recording ? JotTheme.textPrimary : JotTheme.textSecondary)
 
             AudioLevelMeter(
                 level: model.recorder.normalizedPower,
                 isActive: model.recorder.state == .recording
             )
-            .frame(height: 36)
+            .frame(height: 30)
 
-            HStack(spacing: 20) {
+            HStack(spacing: 18) {
                 if model.recorder.state != .idle {
                     Button(role: .destructive) {
                         model.discardVoiceRecording()
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.title3.weight(.medium))
-                            .frame(width: 48, height: 48)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(JotTheme.textSecondary)
+                            .frame(width: 44, height: 44)
+                            .background(JotTheme.surfaceSubtle, in: Circle())
+                            .overlay(
+                                Circle()
+                                    .strokeBorder(JotTheme.border, lineWidth: 0.75)
+                            )
                     }
-                    .buttonStyle(.bordered)
-                    .clipShape(Circle())
+                    .buttonStyle(.plain)
                     .help("Discard recording")
                 }
 
@@ -217,17 +262,18 @@ public struct CaptureView: View {
                 } label: {
                     ZStack {
                         Circle()
-                            .fill(model.recorder.state == .idle ? Color.red : Color.red.opacity(0.9))
-                            .frame(width: isCompact ? 68 : 78, height: isCompact ? 68 : 78)
+                            .fill(JotTheme.recording)
+                            .frame(width: isCompact ? 58 : 66, height: isCompact ? 58 : 66)
+                            .shadow(color: JotTheme.recording.opacity(0.24), radius: 8, x: 0, y: 3)
 
                         if model.recorder.state == .idle {
                             Image(systemName: "mic.fill")
-                                .font(.title)
+                                .font(.system(size: isCompact ? 22 : 24, weight: .semibold))
                                 .foregroundStyle(.white)
                         } else {
-                            RoundedRectangle(cornerRadius: 6)
+                            RoundedRectangle(cornerRadius: 5)
                                 .fill(.white)
-                                .frame(width: 24, height: 24)
+                                .frame(width: 20, height: 20)
                         }
                     }
                 }
@@ -243,39 +289,68 @@ public struct CaptureView: View {
                         }
                     } label: {
                         Image(systemName: model.recorder.state == .recording ? "pause.fill" : "play.fill")
-                            .font(.title3.weight(.medium))
-                            .frame(width: 48, height: 48)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(JotTheme.textPrimary)
+                            .frame(width: 44, height: 44)
+                            .background(JotTheme.surfaceSubtle, in: Circle())
+                            .overlay(
+                                Circle()
+                                    .strokeBorder(JotTheme.border, lineWidth: 0.75)
+                            )
                     }
-                    .buttonStyle(.bordered)
-                    .clipShape(Circle())
+                    .buttonStyle(.plain)
                     .help(model.recorder.state == .recording ? "Pause recording" : "Resume recording")
                 }
             }
+            .padding(.top, 2)
 
             Text(voiceHintText)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(.system(size: 12))
+                .foregroundStyle(JotTheme.textTertiary)
         }
-        .padding(.vertical, isCompact ? 4 : 10)
+        .frame(maxWidth: .infinity)
+        .jotCard(padding: isCompact ? 16 : 20, cornerRadius: 12)
+    }
+
+    @ViewBuilder
+    private var recorderStatePill: some View {
+        let (label, dotColor, bgColor): (String, Color, Color) = switch model.recorder.state {
+        case .idle: ("Ready", JotTheme.textTertiary, JotTheme.surfaceSubtle)
+        case .recording: ("Recording", JotTheme.recording, JotTheme.recordingSoft)
+        case .paused: ("Paused", JotTheme.warning, JotTheme.warningSoft)
+        }
+
+        HStack(spacing: 5) {
+            Circle()
+                .fill(dotColor)
+                .frame(width: 6, height: 6)
+            Text(label)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(dotColor)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3.5)
+        .background(bgColor, in: Capsule())
+        .overlay(
+            Capsule()
+                .strokeBorder(dotColor.opacity(0.18), lineWidth: 0.75)
+        )
     }
 
     @ViewBuilder
     private func promptsListSection(proxy: ScrollViewProxy) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Divider()
-                .padding(.vertical, 2)
-
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Prompts")
-                    .font(.headline)
+                JotSectionLabel("Prompts")
                 Spacer()
                 Text("Tap to respond")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(JotTheme.textTertiary)
             }
+            .padding(.horizontal, 2)
 
-            LazyVStack(spacing: 8) {
-                ForEach(model.browseablePrompts) { item in
+            VStack(spacing: 0) {
+                ForEach(Array(model.browseablePrompts.enumerated()), id: \.element.id) { index, item in
                     let isSelected = selectedPrompt?.id == item.id
                     Button {
                         if isSelected {
@@ -291,80 +366,113 @@ public struct CaptureView: View {
                         HStack(alignment: .top, spacing: 10) {
                             VStack(alignment: .leading, spacing: 6) {
                                 HStack(spacing: 6) {
-                                    Text(item.language.displayLabel)
-                                        .font(.caption2.weight(.semibold))
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(Color.accentColor.opacity(0.15), in: Capsule())
-                                        .foregroundStyle(Color.accentColor)
-
+                                    JotMetaChip(item.language.displayLabel, tint: JotTheme.accent)
                                     Text(item.category.capitalized)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .font(.system(size: 11, weight: .medium))
+                                        .foregroundStyle(JotTheme.textTertiary)
                                 }
 
                                 Text(item.text)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.primary)
+                                    .font(.system(size: 13.5, weight: .regular))
+                                    .foregroundStyle(JotTheme.textPrimary)
                                     .multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
 
-                            Spacer(minLength: 8)
+                            Spacer()
 
-                            Image(systemName: isSelected ? "checkmark.circle.fill" : "mic.circle")
-                                .font(.title3)
-                                .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
-                                .padding(.top, 2)
+                            if isSelected {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: 15))
+                                    .foregroundStyle(JotTheme.accent)
+                            } else {
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(JotTheme.textTertiary)
+                                    .padding(.top, 2)
+                            }
                         }
-                        .padding(12)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 11)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            isSelected ? Color.accentColor.opacity(0.12) : Color.secondary.opacity(0.08),
-                            in: RoundedRectangle(cornerRadius: 12)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .strokeBorder(isSelected ? Color.accentColor.opacity(0.45) : Color.clear, lineWidth: 1)
-                        )
+                        .background(isSelected ? JotTheme.accentSoft : Color.clear)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+
+                    if index < model.browseablePrompts.count - 1 {
+                        JotHairlineDivider()
+                    }
                 }
             }
+            .jotCard(padding: 0, cornerRadius: 10)
         }
     }
 
     private var textCaptureArea: some View {
-        VStack(alignment: .trailing, spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topLeading) {
                 TextEditor(text: $textDraft)
                     .focused($textEditorFocused)
-                    .font(.body)
+                    .font(.system(size: 15))
+                    .foregroundStyle(JotTheme.textPrimary)
                     .scrollContentBackground(.hidden)
-                    .padding(10)
-                    .frame(minHeight: isCompact ? 130 : 200)
-                    .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
+                    .padding(12)
+                    .frame(minHeight: isCompact ? 130 : 210)
 
                 if textDraft.isEmpty {
                     Text("Write what is on your mind...")
-                        .font(.body)
-                        .foregroundStyle(.tertiary)
-                        .padding(.horizontal, 15)
-                        .padding(.vertical, 18)
+                        .font(.system(size: 15))
+                        .foregroundStyle(JotTheme.textTertiary)
+                        .padding(.horizontal, 17)
+                        .padding(.vertical, 20)
                         .allowsHitTesting(false)
                 }
             }
 
-            Button {
-                submitText()
-            } label: {
-                Label("Save Entry", systemImage: "arrow.up.circle.fill")
-                    .font(.body.weight(.semibold))
+            JotHairlineDivider()
+
+            HStack {
+                #if os(macOS)
+                Text("⌘↵ to save")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(JotTheme.textTertiary)
+                #else
+                Text(activePromptSelection == nil ? "Unprompted note" : "Prompted note")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(JotTheme.textTertiary)
+                #endif
+
+                Spacer()
+
+                Button {
+                    submitText()
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "arrow.up.circle.fill")
+                        Text("Save Entry")
+                    }
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(
+                        textDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                            ? JotTheme.borderStrong
+                            : JotTheme.accent,
+                        in: RoundedRectangle(cornerRadius: 7)
+                    )
+                }
+                .buttonStyle(.plain)
+                .disabled(textDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .keyboardShortcut(.return, modifiers: .command)
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(textDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            .keyboardShortcut(.return, modifiers: .command)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(JotTheme.surfaceSubtle.opacity(0.6))
         }
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .jotCard(padding: 0, cornerRadius: 10)
     }
 
     private var voiceHintText: String {
@@ -437,26 +545,26 @@ private struct AudioLevelMeter: View {
     let level: Float
     let isActive: Bool
 
-    private let barCount = 24
+    private let barCount = 28
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 3.5) {
             ForEach(0..<barCount, id: \.self) { index in
                 let height = barHeight(for: index)
                 Capsule()
-                    .fill(isActive ? Color.red.opacity(0.85) : Color.secondary.opacity(0.25))
-                    .frame(width: 4, height: height)
+                    .fill(isActive ? JotTheme.recording.opacity(0.85) : JotTheme.borderStrong)
+                    .frame(width: 2.5, height: height)
             }
         }
         .animation(.linear(duration: 0.08), value: level)
     }
 
     private func barHeight(for index: Int) -> CGFloat {
-        guard isActive else { return 6 }
+        guard isActive else { return 5 }
         let center = Double(barCount - 1) / 2.0
         let distance = abs(Double(index) - center) / center
         let weight = max(0.2, 1.0 - distance * 0.75)
         let scaled = Double(level) * weight
-        return CGFloat(6 + scaled * 28)
+        return CGFloat(5 + scaled * 24)
     }
 }

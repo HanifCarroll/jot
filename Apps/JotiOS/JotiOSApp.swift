@@ -52,6 +52,8 @@ struct JotiOSApp: App {
                 }
                 .tag(IOSTab.settings)
             }
+            .preferredColorScheme(.light)
+            .tint(JotTheme.accent)
             .onOpenURL { url in
                 router.handle(url: url)
             }
@@ -74,22 +76,35 @@ struct JotiOSApp: App {
                 watchReceiver.syncToWatch(
                     activePrompt: nil,
                     browseablePrompts: model.browseablePrompts,
-                    records: model.records
+                    records: model.records,
+                    hasLoadedRecords: model.hasCompletedInitialLoad || !model.records.isEmpty
                 )
             }
             .onChange(of: model.browseablePrompts) { _, newPrompts in
                 watchReceiver.syncToWatch(
                     activePrompt: nil,
                     browseablePrompts: newPrompts,
-                    records: model.records
+                    records: model.records,
+                    hasLoadedRecords: model.hasCompletedInitialLoad || !model.records.isEmpty
                 )
             }
             .onChange(of: model.records) { _, newRecords in
                 watchReceiver.syncToWatch(
                     activePrompt: nil,
                     browseablePrompts: model.browseablePrompts,
-                    records: newRecords
+                    records: newRecords,
+                    hasLoadedRecords: model.hasCompletedInitialLoad || !newRecords.isEmpty
                 )
+            }
+            .onChange(of: model.hasCompletedInitialLoad) { _, loaded in
+                if loaded {
+                    watchReceiver.syncToWatch(
+                        activePrompt: nil,
+                        browseablePrompts: model.browseablePrompts,
+                        records: model.records,
+                        hasLoadedRecords: true
+                    )
+                }
             }
             .onChange(of: scenePhase) { _, newPhase in
                 if newPhase == .background && model.recorder.state == .idle {
@@ -98,7 +113,8 @@ struct JotiOSApp: App {
                     watchReceiver.syncToWatch(
                         activePrompt: nil,
                         browseablePrompts: model.browseablePrompts,
-                        records: model.records
+                        records: model.records,
+                        hasLoadedRecords: model.hasCompletedInitialLoad || !model.records.isEmpty
                     )
                 }
             }

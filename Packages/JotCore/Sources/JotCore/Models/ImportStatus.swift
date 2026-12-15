@@ -74,7 +74,7 @@ public struct ImportStatus: Identifiable, Codable, Equatable, Hashable, Sendable
     }
 }
 
-public struct CaptureRecord: Identifiable, Equatable, Hashable, Sendable {
+public struct CaptureRecord: Identifiable, Codable, Equatable, Hashable, Sendable {
     public let capture: Capture
     public let status: ImportStatus?
 

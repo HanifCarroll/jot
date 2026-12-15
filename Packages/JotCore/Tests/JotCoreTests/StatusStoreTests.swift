@@ -32,8 +32,10 @@ final class StatusStoreTests: XCTestCase {
     }
 
     func testWriteAndLoadImportedStatusOverridesDisplayTitleTranscriptAndCreatedTasks() throws {
+        let fixedDate = Date(timeIntervalSince1970: 1_765_800_000)
         let capture = Capture(
             kind: .voice,
+            createdAt: fixedDate,
             device: "iPhone",
             audioFilename: "demo.m4a",
             durationSeconds: 42.0
@@ -45,7 +47,7 @@ final class StatusStoreTests: XCTestCase {
         let status = ImportStatus(
             id: capture.id,
             state: .imported,
-            importedAt: Date(),
+            importedAt: fixedDate,
             vaultPath: "journal/2026/12/2026-12-13 - Morning Walk.md",
             title: "Morning Walk",
             thingsTasksAdded: 2,
@@ -69,6 +71,10 @@ final class StatusStoreTests: XCTestCase {
         XCTAssertEqual(record.displayTitle, "Morning Walk")
         XCTAssertEqual(record.readableContent, "Went for a long walk before breakfast.")
         XCTAssertEqual(record.createdTasks, tasks)
+
+        let encodedRecords = try JotJSONCodec.encode([record])
+        let decodedRecords = try JotJSONCodec.decode([CaptureRecord].self, from: encodedRecords)
+        XCTAssertEqual(decodedRecords, [record])
 
         let watchEntry = WatchHistoryEntry(record: record)
         let encoded = try JotJSONCodec.encode([watchEntry])
