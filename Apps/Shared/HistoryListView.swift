@@ -184,6 +184,8 @@ private struct CaptureDetailView: View {
     let initialRecord: CaptureRecord
     @State private var didCopy = false
     @State private var copyResetTask: Task<Void, Never>?
+    @State private var copiedPromptTaskTitle: String?
+    @State private var promptCopyResetTask: Task<Void, Never>?
 
     private var record: CaptureRecord {
         model.records.first(where: { $0.id == initialRecord.id }) ?? initialRecord
@@ -300,6 +302,69 @@ private struct CaptureDetailView: View {
                     .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
                 }
 
+                if !record.createdTasks.isEmpty || (record.status?.thingsTasksAdded ?? 0) > 0 {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label("Tasks Added to Things", systemImage: "checklist")
+                            .font(.headline)
+
+                        if !record.createdTasks.isEmpty {
+                            ForEach(record.createdTasks) { task in
+                                VStack(alignment: .leading, spacing: 6) {
+                                    HStack(alignment: .top, spacing: 8) {
+                                        Image(systemName: "circle")
+                                            .font(.caption)
+                                            .foregroundStyle(.blue)
+                                            .padding(.top, 3)
+
+                                        Text(task.title)
+                                            .font(.subheadline.weight(.medium))
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .textSelection(.enabled)
+                                    }
+
+                                    if let neonPrompt = task.neonPrompt,
+                                       !neonPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            HStack {
+                                                Text("Neon prompt")
+                                                    .font(.caption2.weight(.semibold))
+                                                    .foregroundStyle(.secondary)
+                                                Spacer()
+                                                Button {
+                                                    copyNeonPrompt(neonPrompt, taskTitle: task.title)
+                                                } label: {
+                                                    Label(
+                                                        copiedPromptTaskTitle == task.title ? "Copied" : "Copy",
+                                                        systemImage: copiedPromptTaskTitle == task.title ? "checkmark" : "doc.on.doc"
+                                                    )
+                                                    .font(.caption2)
+                                                }
+                                                .buttonStyle(.borderless)
+                                            }
+
+                                            Text(neonPrompt)
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                                .frame(maxWidth: .infinity, alignment: .leading)
+                                                .textSelection(.enabled)
+                                        }
+                                        .padding(8)
+                                        .background(.background.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
+                                        .padding(.leading, 20)
+                                    }
+                                }
+                            }
+                        } else if let count = record.status?.thingsTasksAdded, count > 0 {
+                            Text("\(count) \(count == 1 ? "task" : "tasks") added to Things.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .background(Color.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                }
+
                 VStack(alignment: .leading, spacing: 8) {
                     Text(record.capture.kind == .voice ? "Transcript" : "Note")
                         .font(.headline)
@@ -342,22 +407,40 @@ private struct CaptureDetailView: View {
         }
         .onDisappear {
             copyResetTask?.cancel()
+            promptCopyResetTask?.cancel()
         }
     }
 
-    private func copyToClipboard(_ text: String) {
+    private func writePasteboard(_ text: String) {
         #if os(macOS)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
         #elseif canImport(UIKit)
         UIPasteboard.general.string = text
         #endif
+    }
+
+    private func copyToClipboard(_ text: String) {
+        writePasteboard(text)
         didCopy = true
         copyResetTask?.cancel()
         copyResetTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(1.5))
             guard !Task.isCancelled else { return }
             didCopy = false
+        }
+    }
+
+    private func copyNeonPrompt(_ text: String, taskTitle: String) {
+        writePasteboard(text)
+        copiedPromptTaskTitle = taskTitle
+        promptCopyResetTask?.cancel()
+        promptCopyResetTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled else { return }
+            if copiedPromptTaskTitle == taskTitle {
+                copiedPromptTaskTitle = nil
+            }
         }
     }
 }

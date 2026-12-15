@@ -24,18 +24,24 @@ final class StatusStoreTests: XCTestCase {
     func testCaptureRecordDefaultsToPendingWithoutStatusSidecar() throws {
         let capture = try captureStore.saveTextCapture(text: "Quick note")
         let record = CaptureRecord(capture: capture, status: statusStore.loadStatus(id: capture.id))
+
         XCTAssertEqual(record.effectiveState, .pending)
         XCTAssertEqual(record.displayTitle, "Quick note")
         XCTAssertEqual(record.readableContent, "Quick note")
+        XCTAssertEqual(record.createdTasks, [])
     }
 
-    func testWriteAndLoadImportedStatusOverridesDisplayTitleAndTranscript() throws {
+    func testWriteAndLoadImportedStatusOverridesDisplayTitleTranscriptAndCreatedTasks() throws {
         let capture = Capture(
             kind: .voice,
             device: "iPhone",
             audioFilename: "demo.m4a",
             durationSeconds: 42.0
         )
+        let tasks = [
+            CreatedTask(title: "Draft a sitemap", neonPrompt: "Review the current homepage first."),
+            CreatedTask(title: "Buy coffee"),
+        ]
         let status = ImportStatus(
             id: capture.id,
             state: .imported,
@@ -45,6 +51,7 @@ final class StatusStoreTests: XCTestCase {
             thingsTasksAdded: 2,
             needsAudioCheckCount: 1,
             transcript: "Went for a long walk before breakfast.",
+            createdTasks: tasks,
             error: nil
         )
         try statusStore.writeStatus(status)
@@ -55,11 +62,13 @@ final class StatusStoreTests: XCTestCase {
         XCTAssertEqual(loaded.thingsTasksAdded, 2)
         XCTAssertEqual(loaded.needsAudioCheckCount, 1)
         XCTAssertEqual(loaded.transcript, "Went for a long walk before breakfast.")
+        XCTAssertEqual(loaded.createdTasks, tasks)
 
         let record = CaptureRecord(capture: capture, status: loaded)
         XCTAssertEqual(record.effectiveState, .imported)
         XCTAssertEqual(record.displayTitle, "Morning Walk")
         XCTAssertEqual(record.readableContent, "Went for a long walk before breakfast.")
+        XCTAssertEqual(record.createdTasks, tasks)
 
         let watchEntry = WatchHistoryEntry(record: record)
         let encoded = try JotJSONCodec.encode([watchEntry])
@@ -68,9 +77,10 @@ final class StatusStoreTests: XCTestCase {
         XCTAssertEqual(decoded.first?.id, capture.id)
         XCTAssertEqual(decoded.first?.title, "Morning Walk")
         XCTAssertEqual(decoded.first?.transcript, "Went for a long walk before breakfast.")
+        XCTAssertEqual(decoded.first?.createdTasks, tasks)
     }
 
-    func testLegacyStatusWithoutTranscriptFieldDecodesAsNil() throws {
+    func testLegacyStatusWithoutTranscriptOrCreatedTasksDecodesAsNil() throws {
         let id = UUID()
         let legacyJSON = """
         {
@@ -83,6 +93,7 @@ final class StatusStoreTests: XCTestCase {
         XCTAssertEqual(decoded.id, id)
         XCTAssertEqual(decoded.title, "Legacy Note")
         XCTAssertNil(decoded.transcript)
+        XCTAssertNil(decoded.createdTasks)
     }
 
     func testClearFailedStatusRemovesOnlyFailedSidecar() throws {

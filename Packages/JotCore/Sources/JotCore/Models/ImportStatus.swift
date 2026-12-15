@@ -7,6 +7,23 @@ public enum ImportState: String, Codable, Sendable, CaseIterable {
     case failed
 }
 
+public struct CreatedTask: Identifiable, Codable, Equatable, Hashable, Sendable {
+    public let title: String
+    public let neonPrompt: String?
+
+    public var id: String { title }
+
+    enum CodingKeys: String, CodingKey {
+        case title
+        case neonPrompt = "neon_prompt"
+    }
+
+    public init(title: String, neonPrompt: String? = nil) {
+        self.title = title
+        self.neonPrompt = neonPrompt
+    }
+}
+
 public struct ImportStatus: Identifiable, Codable, Equatable, Hashable, Sendable {
     public let id: UUID
     public let state: ImportState
@@ -16,6 +33,7 @@ public struct ImportStatus: Identifiable, Codable, Equatable, Hashable, Sendable
     public let thingsTasksAdded: Int?
     public let needsAudioCheckCount: Int?
     public let transcript: String?
+    public let createdTasks: [CreatedTask]?
     public let error: String?
 
     enum CodingKeys: String, CodingKey {
@@ -27,6 +45,7 @@ public struct ImportStatus: Identifiable, Codable, Equatable, Hashable, Sendable
         case thingsTasksAdded = "things_tasks_added"
         case needsAudioCheckCount = "needs_audio_check_count"
         case transcript
+        case createdTasks = "created_tasks"
         case error
     }
 
@@ -39,6 +58,7 @@ public struct ImportStatus: Identifiable, Codable, Equatable, Hashable, Sendable
         thingsTasksAdded: Int? = nil,
         needsAudioCheckCount: Int? = nil,
         transcript: String? = nil,
+        createdTasks: [CreatedTask]? = nil,
         error: String? = nil
     ) {
         self.id = id
@@ -49,6 +69,7 @@ public struct ImportStatus: Identifiable, Codable, Equatable, Hashable, Sendable
         self.thingsTasksAdded = thingsTasksAdded
         self.needsAudioCheckCount = needsAudioCheckCount
         self.transcript = transcript
+        self.createdTasks = createdTasks
         self.error = error
     }
 }
@@ -74,6 +95,10 @@ public struct CaptureRecord: Identifiable, Equatable, Hashable, Sendable {
             return body
         }
         return nil
+    }
+
+    public var createdTasks: [CreatedTask] {
+        status?.createdTasks ?? []
     }
 
     public var displayTitle: String {
@@ -123,6 +148,7 @@ public struct WatchHistoryEntry: Identifiable, Codable, Equatable, Hashable, Sen
     public let promptText: String?
     public let state: ImportState
     public let transcript: String?
+    public let createdTasks: [CreatedTask]?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -135,6 +161,7 @@ public struct WatchHistoryEntry: Identifiable, Codable, Equatable, Hashable, Sen
         case promptText = "prompt_text"
         case state
         case transcript
+        case createdTasks = "created_tasks"
     }
 
     public init(
@@ -147,7 +174,8 @@ public struct WatchHistoryEntry: Identifiable, Codable, Equatable, Hashable, Sen
         durationSeconds: Double? = nil,
         promptText: String? = nil,
         state: ImportState,
-        transcript: String? = nil
+        transcript: String? = nil,
+        createdTasks: [CreatedTask]? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -159,6 +187,7 @@ public struct WatchHistoryEntry: Identifiable, Codable, Equatable, Hashable, Sen
         self.promptText = promptText
         self.state = state
         self.transcript = transcript
+        self.createdTasks = createdTasks
     }
 
     public init(record: CaptureRecord) {
@@ -172,7 +201,8 @@ public struct WatchHistoryEntry: Identifiable, Codable, Equatable, Hashable, Sen
             durationSeconds: record.capture.durationSeconds,
             promptText: record.capture.promptText,
             state: record.effectiveState,
-            transcript: record.readableContent
+            transcript: record.readableContent,
+            createdTasks: record.status?.createdTasks
         )
     }
 
@@ -194,7 +224,8 @@ public struct WatchHistoryEntry: Identifiable, Codable, Equatable, Hashable, Sen
             durationSeconds: pendingCapture.durationSeconds,
             promptText: pendingCapture.promptText,
             state: .pending,
-            transcript: nil
+            transcript: nil,
+            createdTasks: nil
         )
     }
 }

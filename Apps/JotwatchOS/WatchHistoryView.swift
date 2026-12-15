@@ -60,6 +60,15 @@ private struct WatchHistoryRow: View {
             HStack(spacing: 6) {
                 WatchHistoryStatusBadge(state: entry.state)
 
+                if let taskCount = entry.createdTasks?.count, taskCount > 0 {
+                    HStack(spacing: 2) {
+                        Image(systemName: "checklist")
+                        Text("\(taskCount)")
+                    }
+                    .font(.caption2)
+                    .foregroundStyle(.blue)
+                }
+
                 Spacer()
 
                 if entry.transcript != nil {
@@ -112,6 +121,23 @@ private struct WatchHistoryDetailView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(8)
                     .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
+                }
+
+                if let tasks = entry.createdTasks, !tasks.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label("Tasks", systemImage: "checklist")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.blue)
+
+                        ForEach(tasks) { task in
+                            Text("• \(task.title)")
+                                .font(.footnote)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(8)
+                    .background(Color.blue.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
