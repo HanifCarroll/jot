@@ -5,6 +5,7 @@ import WidgetKit
 private enum IOSTab: Hashable {
     case capture
     case history
+    case prompts
     case settings
 }
 
@@ -42,6 +43,16 @@ struct JotiOSApp: App {
                     Label("History", systemImage: "clock.arrow.circlepath")
                 }
                 .tag(IOSTab.history)
+
+                NavigationStack {
+                    PromptsLibraryView(model: model) { _ in
+                        selectedTab = .capture
+                    }
+                }
+                .tabItem {
+                    Label("Prompts", systemImage: "sparkles")
+                }
+                .tag(IOSTab.prompts)
 
                 NavigationStack {
                     SettingsView(model: model)

@@ -22,7 +22,10 @@ struct JotmacOSApp: App {
         Window("Jot", id: "main") {
             MacMainWindowView(model: coordinator.model)
                 .frame(minWidth: 700, minHeight: 500)
+                .background(MainWindowAccessor())
         }
+        .defaultSize(width: 780, height: 560)
+        .defaultPosition(.center)
     }
 }
 
@@ -54,9 +57,127 @@ private struct MenuBarWindowButton: View {
 
     var body: some View {
         Button("Open Jot Window") {
-            NSApp.activate(ignoringOtherApps: true)
+            NSApp.setActivationPolicy(.regular)
             openWindow(id: "main")
+            MainWindowLifecycleCoordinator.shared.windowDidRequestOpen()
         }
+    }
+}
+
+private struct MainWindowAccessor: NSViewRepresentable {
+    func makeNSView(context: Context) -> MainWindowObservingView {
+        MainWindowObservingView()
+    }
+
+    func updateNSView(_ nsView: MainWindowObservingView, context: Context) {}
+}
+
+private final class MainWindowObservingView: NSView {
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let window {
+            MainWindowLifecycleCoordinator.shared.attach(to: window)
+        }
+    }
+}
+
+@MainActor
+private final class MainWindowLifecycleCoordinator {
+    static let shared = MainWindowLifecycleCoordinator()
+
+    private weak var trackedWindow: NSWindow?
+    private var closeObserver: NSObjectProtocol?
+    private var isSessionOpen = false
+
+    func attach(to window: NSWindow) {
+        if trackedWindow !== window {
+            if let closeObserver {
+                NotificationCenter.default.removeObserver(closeObserver)
+                self.closeObserver = nil
+            }
+            trackedWindow = window
+            window.isRestorable = false
+            window.setFrameAutosaveName("")
+            closeObserver = NotificationCenter.default.addObserver(
+                forName: NSWindow.willCloseNotification,
+                object: window,
+                queue: .main
+            ) { _ in
+                Task { @MainActor in
+                    MainWindowLifecycleCoordinator.shared.handleWindowWillClose()
+                }
+            }
+        }
+        handleWindowOpened(window)
+    }
+
+    func windowDidRequestOpen() {
+        if let window = trackedWindow {
+            handleWindowOpened(window)
+        }
+    }
+
+    func handleWindowOpened(_ window: NSWindow) {
+        if NSApp.activationPolicy() != .regular {
+            NSApp.setActivationPolicy(.regular)
+        }
+        let shouldCenter = !isSessionOpen
+        isSessionOpen = true
+        if shouldCenter {
+            Self.centerOnActiveScreen(window)
+        }
+        DispatchQueue.main.async {
+            Task { @MainActor in
+                MainWindowLifecycleCoordinator.shared.completeWindowOpen(shouldCenter: shouldCenter)
+            }
+        }
+    }
+
+    private func completeWindowOpen(shouldCenter: Bool) {
+        guard let window = trackedWindow else { return }
+        if shouldCenter {
+            Self.centerOnActiveScreen(window)
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    func handleWindowWillClose() {
+        isSessionOpen = false
+        DispatchQueue.main.async {
+            Task { @MainActor in
+                MainWindowLifecycleCoordinator.shared.finishWindowWillClose()
+            }
+        }
+    }
+
+    private func finishWindowWillClose() {
+        guard !isSessionOpen, !(trackedWindow?.isVisible ?? false) else { return }
+        if NSApp.activationPolicy() != .accessory {
+            NSApp.setActivationPolicy(.accessory)
+        }
+    }
+
+    private static func centerOnActiveScreen(_ window: NSWindow) {
+        let mouseLocation = NSEvent.mouseLocation
+        let targetScreen =
+            NSScreen.screens.first(where: { $0.frame.contains(mouseLocation) })
+            ?? NSScreen.main
+            ?? window.screen
+            ?? NSScreen.screens.first
+
+        guard let screen = targetScreen else {
+            window.center()
+            return
+        }
+
+        let visibleFrame = screen.visibleFrame
+        let size = window.frame.size
+        let origin = NSPoint(
+            x: (visibleFrame.midX - size.width / 2).rounded(),
+            y: (visibleFrame.midY - size.height / 2).rounded()
+        )
+        window.setFrameOrigin(origin)
     }
 }
 
