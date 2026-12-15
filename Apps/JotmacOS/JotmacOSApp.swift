@@ -92,7 +92,9 @@ private struct MacMainWindowView: View {
             case .capture:
                 CaptureView(model: model, isCompact: false)
             case .history:
-                HistoryListView(model: model)
+                NavigationStack {
+                    HistoryListView(model: model)
+                }
             case .settings:
                 SettingsView(model: model)
             }

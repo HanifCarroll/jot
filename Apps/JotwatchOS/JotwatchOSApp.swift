@@ -29,20 +29,34 @@ final class JotWatchAppDelegate: NSObject, WKApplicationDelegate {
 struct JotwatchOSApp: App {
     @WKApplicationDelegateAdaptor(JotWatchAppDelegate.self) private var appDelegate
     @State private var sender = WatchSyncSender.shared
+    @State private var selectedTab: Int = 0
     @State private var autoStartRequested = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
-            NavigationStack {
-                WatchCaptureView(sender: sender, autoStartRequested: $autoStartRequested)
+            TabView(selection: $selectedTab) {
+                NavigationStack {
+                    WatchCaptureView(
+                        sender: sender,
+                        autoStartRequested: $autoStartRequested,
+                        onOpenHistory: { selectedTab = 1 }
+                    )
                     .navigationTitle("Jot")
+                }
+                .tag(0)
+
+                NavigationStack {
+                    WatchHistoryView(sender: sender)
+                }
+                .tag(1)
             }
             .onOpenURL { url in
                 guard case .capture(let mode, let autoStart) = JotDeepLink(url: url),
                       mode == .voice else {
                     return
                 }
+                selectedTab = 0
                 if autoStart {
                     autoStartRequested = true
                 }
@@ -50,6 +64,7 @@ struct JotwatchOSApp: App {
             .onChange(of: scenePhase) { _, newPhase in
                 if newPhase == .active {
                     sender.flushPendingTransfers(wakeCompanion: true)
+                    sender.requestHistorySyncFromPhone()
                 }
             }
         }

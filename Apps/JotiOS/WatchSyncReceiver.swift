@@ -33,7 +33,11 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
         }
     }
 
-    func syncPromptsToWatch(activePrompt: PromptItem?, browseablePrompts: [PromptItem]) {
+    func syncToWatch(
+        activePrompt: PromptItem?,
+        browseablePrompts: [PromptItem],
+        records: [CaptureRecord]
+    ) {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
         guard session.activationState == .activated,
@@ -48,12 +52,34 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
            let json = String(data: data, encoding: .utf8) {
             context["active_prompt_json"] = json
         }
-        let limited = Array(browseablePrompts.prefix(15))
-        if let data = try? JotJSONCodec.encode(limited),
+
+        let limitedPrompts = Array(browseablePrompts.prefix(15))
+        if let data = try? JotJSONCodec.encode(limitedPrompts),
            let json = String(data: data, encoding: .utf8) {
             context["browseable_prompts_json"] = json
         }
-        try? session.updateApplicationContext(context)
+
+        var historyEntries = Array(records.prefix(25)).map(WatchHistoryEntry.init(record:))
+        while !historyEntries.isEmpty,
+              let data = try? JotJSONCodec.encode(historyEntries) {
+            if data.count <= 180_000 || historyEntries.count == 1 {
+                if let json = String(data: data, encoding: .utf8) {
+                    context["history_json"] = json
+                }
+                break
+            }
+            historyEntries.removeLast()
+        }
+
+        if historyEntries.isEmpty {
+            context["history_json"] = "[]"
+        }
+
+        do {
+            try session.updateApplicationContext(context)
+        } catch {
+            logger.error("Failed updating Watch applicationContext: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     private func beginWakeWindow() {
@@ -108,6 +134,7 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
         let jsonURLs = urls.filter { $0.pathExtension.lowercased() == "json" }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
+        var importedAny = false
         for jsonURL in jsonURLs {
             guard let data = try? Data(contentsOf: jsonURL),
                   let capture = try? JotJSONCodec.decodeCapture(from: data) else {
@@ -122,10 +149,19 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
                 try await targetModel.importWatchCaptureAsync(capture, tempAudioURL: audioURL)
                 try? fm.removeItem(at: audioURL)
                 try? fm.removeItem(at: jsonURL)
+                importedAny = true
                 logger.notice("Imported Watch capture id=\(capture.id.uuidString, privacy: .public)")
             } catch {
                 logger.error("Failed importing Watch capture id=\(capture.id.uuidString, privacy: .public): \(error.localizedDescription, privacy: .public)")
             }
+        }
+
+        if importedAny {
+            syncToWatch(
+                activePrompt: nil,
+                browseablePrompts: targetModel.browseablePrompts,
+                records: targetModel.records
+            )
         }
     }
 
@@ -151,11 +187,18 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
         Task { @MainActor [weak self] in
             guard let self else { return }
             let targetModel = self.model ?? JotAppModel.shared
-            self.syncPromptsToWatch(
+            self.syncToWatch(
                 activePrompt: nil,
-                browseablePrompts: targetModel.browseablePrompts
+                browseablePrompts: targetModel.browseablePrompts,
+                records: targetModel.records
             )
             await self.processStagedInbox()
+            await targetModel.refreshAsync()
+            self.syncToWatch(
+                activePrompt: nil,
+                browseablePrompts: targetModel.browseablePrompts,
+                records: targetModel.records
+            )
         }
     }
 
@@ -176,7 +219,16 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
         Task { @MainActor [weak self] in
             guard let self else { return }
             self.beginWakeWindow()
-            await self.processStagedInbox()
+            let targetModel = self.model ?? JotAppModel.shared
+            if type == "wake_sync" || type == "request_sync" {
+                await self.processStagedInbox()
+                await targetModel.refreshAsync()
+                self.syncToWatch(
+                    activePrompt: nil,
+                    browseablePrompts: targetModel.browseablePrompts,
+                    records: targetModel.records
+                )
+            }
         }
     }
 

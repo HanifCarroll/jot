@@ -26,10 +26,16 @@ final class StatusStoreTests: XCTestCase {
         let record = CaptureRecord(capture: capture, status: statusStore.loadStatus(id: capture.id))
         XCTAssertEqual(record.effectiveState, .pending)
         XCTAssertEqual(record.displayTitle, "Quick note")
+        XCTAssertEqual(record.readableContent, "Quick note")
     }
 
-    func testWriteAndLoadImportedStatusOverridesDisplayTitle() throws {
-        let capture = try captureStore.saveTextCapture(text: "Longer raw note")
+    func testWriteAndLoadImportedStatusOverridesDisplayTitleAndTranscript() throws {
+        let capture = Capture(
+            kind: .voice,
+            device: "iPhone",
+            audioFilename: "demo.m4a",
+            durationSeconds: 42.0
+        )
         let status = ImportStatus(
             id: capture.id,
             state: .imported,
@@ -38,6 +44,7 @@ final class StatusStoreTests: XCTestCase {
             title: "Morning Walk",
             thingsTasksAdded: 2,
             needsAudioCheckCount: 1,
+            transcript: "Went for a long walk before breakfast.",
             error: nil
         )
         try statusStore.writeStatus(status)
@@ -47,10 +54,35 @@ final class StatusStoreTests: XCTestCase {
         XCTAssertEqual(loaded.state, .imported)
         XCTAssertEqual(loaded.thingsTasksAdded, 2)
         XCTAssertEqual(loaded.needsAudioCheckCount, 1)
+        XCTAssertEqual(loaded.transcript, "Went for a long walk before breakfast.")
 
         let record = CaptureRecord(capture: capture, status: loaded)
         XCTAssertEqual(record.effectiveState, .imported)
         XCTAssertEqual(record.displayTitle, "Morning Walk")
+        XCTAssertEqual(record.readableContent, "Went for a long walk before breakfast.")
+
+        let watchEntry = WatchHistoryEntry(record: record)
+        let encoded = try JotJSONCodec.encode([watchEntry])
+        let decoded = try JotJSONCodec.decode([WatchHistoryEntry].self, from: encoded)
+        XCTAssertEqual(decoded.count, 1)
+        XCTAssertEqual(decoded.first?.id, capture.id)
+        XCTAssertEqual(decoded.first?.title, "Morning Walk")
+        XCTAssertEqual(decoded.first?.transcript, "Went for a long walk before breakfast.")
+    }
+
+    func testLegacyStatusWithoutTranscriptFieldDecodesAsNil() throws {
+        let id = UUID()
+        let legacyJSON = """
+        {
+          "id": "\(id.uuidString)",
+          "state": "imported",
+          "title": "Legacy Note"
+        }
+        """
+        let decoded = try JotJSONCodec.decode(ImportStatus.self, from: Data(legacyJSON.utf8))
+        XCTAssertEqual(decoded.id, id)
+        XCTAssertEqual(decoded.title, "Legacy Note")
+        XCTAssertNil(decoded.transcript)
     }
 
     func testClearFailedStatusRemovesOnlyFailedSidecar() throws {

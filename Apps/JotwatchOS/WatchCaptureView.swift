@@ -4,6 +4,7 @@ import SwiftUI
 struct WatchCaptureView: View {
     @Bindable var sender: WatchSyncSender
     @Binding var autoStartRequested: Bool
+    var onOpenHistory: () -> Void = {}
     @State private var useUnprompted = false
     @State private var selectedPrompt: PromptItem?
 
@@ -163,6 +164,14 @@ struct WatchCaptureView: View {
             }
             .padding(.horizontal, 6)
         }
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(action: onOpenHistory) {
+                    Image(systemName: "clock.arrow.circlepath")
+                }
+                .accessibilityLabel("History")
+            }
         }
         .onAppear {
             triggerAutoStartIfNeeded()

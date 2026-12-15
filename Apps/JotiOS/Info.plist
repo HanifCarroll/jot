@@ -28,7 +28,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>12</string>
+	<string>13</string>
 	<key>JotICloudContainerIdentifier</key>
 	<string>$(JOT_ICLOUD_CONTAINER)</string>
 	<key>NSMicrophoneUsageDescription</key>

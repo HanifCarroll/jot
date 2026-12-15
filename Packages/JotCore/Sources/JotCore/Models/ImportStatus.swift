@@ -15,6 +15,7 @@ public struct ImportStatus: Identifiable, Codable, Equatable, Hashable, Sendable
     public let title: String?
     public let thingsTasksAdded: Int?
     public let needsAudioCheckCount: Int?
+    public let transcript: String?
     public let error: String?
 
     enum CodingKeys: String, CodingKey {
@@ -25,6 +26,7 @@ public struct ImportStatus: Identifiable, Codable, Equatable, Hashable, Sendable
         case title
         case thingsTasksAdded = "things_tasks_added"
         case needsAudioCheckCount = "needs_audio_check_count"
+        case transcript
         case error
     }
 
@@ -36,6 +38,7 @@ public struct ImportStatus: Identifiable, Codable, Equatable, Hashable, Sendable
         title: String? = nil,
         thingsTasksAdded: Int? = nil,
         needsAudioCheckCount: Int? = nil,
+        transcript: String? = nil,
         error: String? = nil
     ) {
         self.id = id
@@ -45,11 +48,12 @@ public struct ImportStatus: Identifiable, Codable, Equatable, Hashable, Sendable
         self.title = title
         self.thingsTasksAdded = thingsTasksAdded
         self.needsAudioCheckCount = needsAudioCheckCount
+        self.transcript = transcript
         self.error = error
     }
 }
 
-public struct CaptureRecord: Identifiable, Equatable, Sendable {
+public struct CaptureRecord: Identifiable, Equatable, Hashable, Sendable {
     public let capture: Capture
     public let status: ImportStatus?
 
@@ -57,6 +61,19 @@ public struct CaptureRecord: Identifiable, Equatable, Sendable {
 
     public var effectiveState: ImportState {
         status?.state ?? .pending
+    }
+
+    public var readableContent: String? {
+        if let transcript = status?.transcript?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !transcript.isEmpty {
+            return transcript
+        }
+        if capture.kind == .text,
+           let body = capture.textBody?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !body.isEmpty {
+            return body
+        }
+        return nil
     }
 
     public var displayTitle: String {
@@ -92,5 +109,92 @@ public struct CaptureRecord: Identifiable, Equatable, Sendable {
 
     public func audioURL(in store: CaptureStore) -> URL? {
         store.audioURL(for: capture)
+    }
+}
+
+public struct WatchHistoryEntry: Identifiable, Codable, Equatable, Hashable, Sendable {
+    public let id: UUID
+    public let kind: CaptureKind
+    public let title: String
+    public let createdAt: Date
+    public let timezone: String
+    public let device: String
+    public let durationSeconds: Double?
+    public let promptText: String?
+    public let state: ImportState
+    public let transcript: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case kind
+        case title
+        case createdAt = "created_at"
+        case timezone
+        case device
+        case durationSeconds = "duration_seconds"
+        case promptText = "prompt_text"
+        case state
+        case transcript
+    }
+
+    public init(
+        id: UUID,
+        kind: CaptureKind,
+        title: String,
+        createdAt: Date,
+        timezone: String,
+        device: String,
+        durationSeconds: Double? = nil,
+        promptText: String? = nil,
+        state: ImportState,
+        transcript: String? = nil
+    ) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.createdAt = createdAt
+        self.timezone = timezone
+        self.device = device
+        self.durationSeconds = durationSeconds
+        self.promptText = promptText
+        self.state = state
+        self.transcript = transcript
+    }
+
+    public init(record: CaptureRecord) {
+        self.init(
+            id: record.id,
+            kind: record.capture.kind,
+            title: record.displayTitle,
+            createdAt: record.capture.createdAt,
+            timezone: record.capture.timezone,
+            device: record.capture.device,
+            durationSeconds: record.capture.durationSeconds,
+            promptText: record.capture.promptText,
+            state: record.effectiveState,
+            transcript: record.readableContent
+        )
+    }
+
+    public init(pendingCapture: Capture) {
+        let pendingTitle: String
+        if let prompt = pendingCapture.promptText?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !prompt.isEmpty {
+            pendingTitle = prompt.count > 64 ? String(prompt.prefix(61)) + "..." : prompt
+        } else {
+            pendingTitle = "Queued Voice Note"
+        }
+        self.init(
+            id: pendingCapture.id,
+            kind: pendingCapture.kind,
+            title: pendingTitle,
+            createdAt: pendingCapture.createdAt,
+            timezone: pendingCapture.timezone,
+            device: pendingCapture.device,
+            durationSeconds: pendingCapture.durationSeconds,
+            promptText: pendingCapture.promptText,
+            state: .pending,
+            transcript: nil
+        )
     }
 }

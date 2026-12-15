@@ -71,20 +71,35 @@ struct JotiOSApp: App {
             .onAppear {
                 WidgetCenter.shared.reloadAllTimelines()
                 ControlCenter.shared.reloadAllControls()
-                watchReceiver.syncPromptsToWatch(
+                watchReceiver.syncToWatch(
                     activePrompt: nil,
-                    browseablePrompts: model.browseablePrompts
+                    browseablePrompts: model.browseablePrompts,
+                    records: model.records
                 )
             }
             .onChange(of: model.browseablePrompts) { _, newPrompts in
-                watchReceiver.syncPromptsToWatch(
+                watchReceiver.syncToWatch(
                     activePrompt: nil,
-                    browseablePrompts: newPrompts
+                    browseablePrompts: newPrompts,
+                    records: model.records
+                )
+            }
+            .onChange(of: model.records) { _, newRecords in
+                watchReceiver.syncToWatch(
+                    activePrompt: nil,
+                    browseablePrompts: model.browseablePrompts,
+                    records: newRecords
                 )
             }
             .onChange(of: scenePhase) { _, newPhase in
                 if newPhase == .background && model.recorder.state == .idle {
                     model.clearEngagedPromptSlot()
+                } else if newPhase == .active {
+                    watchReceiver.syncToWatch(
+                        activePrompt: nil,
+                        browseablePrompts: model.browseablePrompts,
+                        records: model.records
+                    )
                 }
             }
         }
