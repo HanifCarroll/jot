@@ -2,48 +2,46 @@ import Foundation
 
 public enum CuratedPromptBank {
     public static let all: [PromptItem] = [
-        // Reflection (EN)
-        PromptItem(id: "curated-en-01", text: "What has been quietly taking up space in the back of your mind today?", language: .en, category: "reflection", source: .curated),
-        PromptItem(id: "curated-en-02", text: "What felt surprisingly easy today, and why do you think that was?", language: .en, category: "reflection", source: .curated),
-        PromptItem(id: "curated-en-03", text: "If you repeated today fifty times, what would improve and what would wear you down?", language: .en, category: "reflection", source: .curated),
-        PromptItem(id: "curated-en-04", text: "What are you postponing right now that would feel lighter once decided?", language: .en, category: "reflection", source: .curated),
-        PromptItem(id: "curated-en-05", text: "What did you change your mind about recently?", language: .en, category: "reflection", source: .curated),
+        // Tensions (EN)
+        PromptItem(id: "curated-en-01", text: "What are you postponing right now that would feel lighter once decided?", language: .en, category: "tensions", source: .curated),
+        PromptItem(id: "curated-en-02", text: "What decision are you quietly reopening that you already settled once, and what changed?", language: .en, category: "tensions", source: .curated),
+        PromptItem(id: "curated-en-03", text: "What did you change your mind about recently, and what convinced you?", language: .en, category: "tensions", source: .curated),
+        PromptItem(id: "curated-en-04", text: "Where are your actions today out of alignment with what you say matters most?", language: .en, category: "tensions", source: .curated),
+        PromptItem(id: "curated-en-05", text: "What feels urgent right now that will not matter a month from today?", language: .en, category: "tensions", source: .curated),
+        PromptItem(id: "curated-en-06", text: "What excuse have you caught yourself repeating this week?", language: .en, category: "tensions", source: .curated),
 
-        // Life (EN)
-        PromptItem(id: "curated-en-06", text: "How does your body feel right now—rested, tense, restless, or grounded?", language: .en, category: "life", source: .curated),
-        PromptItem(id: "curated-en-07", text: "What small detail in your surroundings caught your attention today?", language: .en, category: "life", source: .curated),
-        PromptItem(id: "curated-en-08", text: "What would make the rest of today feel genuinely well spent?", language: .en, category: "life", source: .curated),
-        PromptItem(id: "curated-en-09", text: "What habit has been helping you most over the last couple of weeks?", language: .en, category: "life", source: .curated),
+        // Energy (EN)
+        PromptItem(id: "curated-en-07", text: "If you repeated today fifty times, what would improve and what would wear you down?", language: .en, category: "energy", source: .curated),
+        PromptItem(id: "curated-en-08", text: "What drained your energy faster than it should have over the last 48 hours?", language: .en, category: "energy", source: .curated),
+        PromptItem(id: "curated-en-09", text: "What gave you clear momentum recently, and how can you set up more of it?", language: .en, category: "energy", source: .curated),
+        PromptItem(id: "curated-en-10", text: "What felt surprisingly easy today, and why do you think that was?", language: .en, category: "energy", source: .curated),
+        PromptItem(id: "curated-en-11", text: "How does your body feel right now, and what is it asking for that you have been ignoring?", language: .en, category: "energy", source: .curated),
+        PromptItem(id: "curated-en-12", text: "What routine or habit has been helping you most over the last two weeks?", language: .en, category: "energy", source: .curated),
 
-        // Curiosity (EN)
-        PromptItem(id: "curated-en-10", text: "What rabbit hole or random question made you curious lately?", language: .en, category: "curiosity", source: .curated),
-        PromptItem(id: "curated-en-11", text: "What is something ordinary you saw today that most people walk right past?", language: .en, category: "curiosity", source: .curated),
-        PromptItem(id: "curated-en-12", text: "What skill or craft would you spend a month learning purely for the joy of it?", language: .en, category: "curiosity", source: .curated),
-        PromptItem(id: "curated-en-13", text: "What book, conversation, or video lingered with you this week?", language: .en, category: "curiosity", source: .curated),
+        // Judgment (EN)
+        PromptItem(id: "curated-en-13", text: "What problem are you overcomplicating that probably has a much simpler version?", language: .en, category: "judgment", source: .curated),
+        PromptItem(id: "curated-en-14", text: "What trade-off did you make recently that most people in your field would have handled differently?", language: .en, category: "judgment", source: .curated),
+        PromptItem(id: "curated-en-15", text: "What standard or criterion are you raising right now, and what no longer passes your bar?", language: .en, category: "judgment", source: .curated),
+        PromptItem(id: "curated-en-16", text: "What half-formed idea keeps coming back to you, and what is the smallest way to test it?", language: .en, category: "judgment", source: .curated),
+        PromptItem(id: "curated-en-17", text: "What did you see someone else build or do recently that sharpened your taste?", language: .en, category: "judgment", source: .curated),
+        PromptItem(id: "curated-en-18", text: "If you had to explain a recent choice to a sharp peer in two minutes, what is the core reasoning?", language: .en, category: "judgment", source: .curated),
 
-        // Gratitude (EN)
-        PromptItem(id: "curated-en-14", text: "Who made your week a little smoother or warmer without knowing it?", language: .en, category: "gratitude", source: .curated),
-        PromptItem(id: "curated-en-15", text: "What small comfort are you enjoying right now?", language: .en, category: "gratitude", source: .curated),
-        PromptItem(id: "curated-en-16", text: "What went better than you expected over the last 24 hours?", language: .en, category: "gratitude", source: .curated),
-
-        // Creativity (EN)
-        PromptItem(id: "curated-en-17", text: "If you had an unscheduled afternoon with zero obligations, what would you make or explore?", language: .en, category: "creativity", source: .curated),
-        PromptItem(id: "curated-en-18", text: "What half-formed idea keeps coming back to you?", language: .en, category: "creativity", source: .curated),
-        PromptItem(id: "curated-en-19", text: "What problem are you overcomplicating that probably has a much simpler version?", language: .en, category: "creativity", source: .curated),
-
-        // Relationships (EN)
-        PromptItem(id: "curated-en-20", text: "Who have you been meaning to reach out to just to check in?", language: .en, category: "relationships", source: .curated),
-        PromptItem(id: "curated-en-21", text: "What conversation from the last few days is still sticking with you?", language: .en, category: "relationships", source: .curated),
-        PromptItem(id: "curated-en-22", text: "When did you feel most understood recently?", language: .en, category: "relationships", source: .curated),
+        // Blind Spots (EN)
+        PromptItem(id: "curated-en-19", text: "What important area of your life have you barely thought about in the last two weeks?", language: .en, category: "blind spots", source: .curated),
+        PromptItem(id: "curated-en-20", text: "Who have you been meaning to reach out to, and what is stopping you from messaging them today?", language: .en, category: "blind spots", source: .curated),
+        PromptItem(id: "curated-en-21", text: "What conversation from the last few days is still sticking with you, and why?", language: .en, category: "blind spots", source: .curated),
+        PromptItem(id: "curated-en-22", text: "What assumption are you treating as fixed that might actually be optional?", language: .en, category: "blind spots", source: .curated),
+        PromptItem(id: "curated-en-23", text: "What are you getting right lately that you have not stopped to notice?", language: .en, category: "blind spots", source: .curated),
+        PromptItem(id: "curated-en-24", text: "If a sharp friend watched your last seven days on fast-forward, what would they ask you about first?", language: .en, category: "blind spots", source: .curated),
 
         // Spanish Prompts (ES)
-        PromptItem(id: "curated-es-01", text: "¿Qué momento del día de hoy te dio más calma o energía?", language: .es, category: "life", source: .curated),
-        PromptItem(id: "curated-es-02", text: "¿Qué pensamiento se te viene repitiendo esta semana?", language: .es, category: "reflection", source: .curated),
-        PromptItem(id: "curated-es-03", text: "¿Qué detalle cotidiano te llamó la atención hoy mientras caminabas o hacías otra cosa?", language: .es, category: "curiosity", source: .curated),
-        PromptItem(id: "curated-es-04", text: "¿Con quién te gustaría charlar sin apuro esta semana?", language: .es, category: "relationships", source: .curated),
-        PromptItem(id: "curated-es-05", text: "¿Qué cosa simple disfrutaste hoy sin mirar el reloj?", language: .es, category: "gratitude", source: .curated),
-        PromptItem(id: "curated-es-06", text: "¿Qué decisión tenés pendiente que podrías simplificar hoy?", language: .es, category: "reflection", source: .curated),
-        PromptItem(id: "curated-es-07", text: "Si tuvieras dos horas libres ahora mismo sin pantallas, ¿qué harías?", language: .es, category: "creativity", source: .curated),
-        PromptItem(id: "curated-es-08", text: "¿Cómo describirías tu estado de ánimo en este momento en voz alta?", language: .es, category: "life", source: .curated)
+        PromptItem(id: "curated-es-01", text: "¿Qué decisión tenés pendiente que podrías simplificar hoy?", language: .es, category: "tensions", source: .curated),
+        PromptItem(id: "curated-es-02", text: "¿Qué estás evitando encarar esta semana aunque sabés exactamente qué hay que hacer?", language: .es, category: "tensions", source: .curated),
+        PromptItem(id: "curated-es-03", text: "¿Qué momento de hoy te dio más energía o claridad, y qué te la sacó?", language: .es, category: "energy", source: .curated),
+        PromptItem(id: "curated-es-04", text: "¿Cómo venís de descanso, movimiento y cabeza en los últimos días?", language: .es, category: "energy", source: .curated),
+        PromptItem(id: "curated-es-05", text: "¿Qué decisión de trabajo o de diseño tomaste hace poco que hoy defenderías con claridad?", language: .es, category: "judgment", source: .curated),
+        PromptItem(id: "curated-es-06", text: "¿Qué estás haciendo de forma complicada cuando existe una versión mucho más directa?", language: .es, category: "judgment", source: .curated),
+        PromptItem(id: "curated-es-07", text: "¿Con quién te gustaría charlar sin apuro esta semana que venís postergando?", language: .es, category: "blind spots", source: .curated),
+        PromptItem(id: "curated-es-08", text: "¿Qué tema importante dejaste de mencionar últimamente aunque sigue ahí?", language: .es, category: "blind spots", source: .curated)
     ]
 }

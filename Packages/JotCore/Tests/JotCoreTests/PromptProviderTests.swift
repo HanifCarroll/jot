@@ -55,14 +55,14 @@ final class PromptProviderTests: XCTestCase {
         let settings = JotSettings(
             promptMode: .curatedOnly,
             languagePreference: .englishOnly,
-            enabledCategories: ["reflection"]
+            enabledCategories: ["tensions"]
         )
         let pool = provider.availablePrompts(settings: settings)
 
         XCTAssertFalse(pool.contains(where: { $0.id == "ext-1" }))
         XCTAssertTrue(pool.contains(where: { $0.id == "custom-1" }))
         XCTAssertTrue(pool.allSatisfy { $0.language == .en })
-        XCTAssertTrue(pool.filter { $0.source == .curated }.allSatisfy { $0.category == "reflection" })
+        XCTAssertTrue(pool.filter { $0.source == .curated }.allSatisfy { $0.category == "tensions" })
     }
 
     func testBrowseablePromptsCombinesExternalCustomAndCuratedAndExcludesReservedIDs() throws {
@@ -82,7 +82,7 @@ final class PromptProviderTests: XCTestCase {
         let settings = JotSettings(
             promptMode: .externalFirst,
             languagePreference: .englishOnly,
-            enabledCategories: ["reflection"]
+            enabledCategories: ["tensions"]
         )
         let reserved: Set<String> = ["ext-1", "curated-en-01"]
         let prompts = provider.browseablePrompts(settings: settings, excludingIDs: reserved)
@@ -94,11 +94,28 @@ final class PromptProviderTests: XCTestCase {
         XCTAssertTrue(prompts.contains(where: { $0.id == "curated-en-02" }))
         XCTAssertFalse(prompts.contains(where: { $0.id == "ext-2" }))
         XCTAssertFalse(prompts.contains(where: { reserved.contains($0.id) }))
-        XCTAssertTrue(prompts.filter { $0.source == .curated }.allSatisfy { $0.category == "reflection" })
+        XCTAssertTrue(prompts.filter { $0.source == .curated }.allSatisfy { $0.category == "tensions" })
 
         let curatedOnly = JotSettings(promptMode: .curatedOnly, languagePreference: .mixedEnglishSpanish)
         let curatedOnlyPrompts = provider.browseablePrompts(settings: curatedOnly)
         XCTAssertFalse(curatedOnlyPrompts.contains(where: { $0.source == .external }))
         XCTAssertTrue(curatedOnlyPrompts.contains(where: { $0.id == "custom-1" }))
+    }
+
+    func testLegacyEnabledCategoriesMigrateToDefaults() throws {
+        let legacyJSON = """
+        {
+          "promptMode": "externalFirst",
+          "languagePreference": "mixedEnglishSpanish",
+          "activeWindowStartHour": 9,
+          "activeWindowEndHour": 21,
+          "promptsPerDay": 3,
+          "minimumGapMinutes": 120,
+          "notificationsMutedOnThisDevice": false,
+          "enabledCategories": ["reflection", "life", "curiosity", "gratitude", "creativity", "relationships"]
+        }
+        """
+        let decoded = try JSONDecoder().decode(JotSettings.self, from: Data(legacyJSON.utf8))
+        XCTAssertEqual(decoded.enabledCategories, JotSettings.defaultCategories)
     }
 }

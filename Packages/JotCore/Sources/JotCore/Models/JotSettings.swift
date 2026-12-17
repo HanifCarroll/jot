@@ -30,12 +30,10 @@ public enum PromptLanguagePreference: String, Codable, Sendable, CaseIterable {
 
 public struct JotSettings: Codable, Equatable, Sendable {
     public static let defaultCategories: Set<String> = [
-        "reflection",
-        "life",
-        "curiosity",
-        "gratitude",
-        "creativity",
-        "relationships"
+        "tensions",
+        "energy",
+        "judgment",
+        "blind spots"
     ]
 
     public var promptMode: PromptMode
@@ -46,6 +44,17 @@ public struct JotSettings: Codable, Equatable, Sendable {
     public var minimumGapMinutes: Int
     public var notificationsMutedOnThisDevice: Bool
     public var enabledCategories: Set<String>
+
+    enum CodingKeys: String, CodingKey {
+        case promptMode
+        case languagePreference
+        case activeWindowStartHour
+        case activeWindowEndHour
+        case promptsPerDay
+        case minimumGapMinutes
+        case notificationsMutedOnThisDevice
+        case enabledCategories
+    }
 
     public init(
         promptMode: PromptMode = .externalFirst,
@@ -65,5 +74,23 @@ public struct JotSettings: Codable, Equatable, Sendable {
         self.minimumGapMinutes = minimumGapMinutes
         self.notificationsMutedOnThisDevice = notificationsMutedOnThisDevice
         self.enabledCategories = enabledCategories
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.promptMode = try container.decodeIfPresent(PromptMode.self, forKey: .promptMode) ?? .externalFirst
+        self.languagePreference = try container.decodeIfPresent(PromptLanguagePreference.self, forKey: .languagePreference) ?? .mixedEnglishSpanish
+        self.activeWindowStartHour = try container.decodeIfPresent(Int.self, forKey: .activeWindowStartHour) ?? 9
+        self.activeWindowEndHour = try container.decodeIfPresent(Int.self, forKey: .activeWindowEndHour) ?? 21
+        self.promptsPerDay = try container.decodeIfPresent(Int.self, forKey: .promptsPerDay) ?? 3
+        self.minimumGapMinutes = try container.decodeIfPresent(Int.self, forKey: .minimumGapMinutes) ?? 120
+        self.notificationsMutedOnThisDevice = try container.decodeIfPresent(Bool.self, forKey: .notificationsMutedOnThisDevice) ?? false
+
+        let decodedCategories = try container.decodeIfPresent(Set<String>.self, forKey: .enabledCategories) ?? Self.defaultCategories
+        if !decodedCategories.isEmpty && decodedCategories.isDisjoint(with: Self.defaultCategories) {
+            self.enabledCategories = Self.defaultCategories
+        } else {
+            self.enabledCategories = decodedCategories
+        }
     }
 }
