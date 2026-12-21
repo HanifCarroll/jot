@@ -1,5 +1,6 @@
 #if os(macOS)
 import AppKit
+import ServiceManagement
 #endif
 import JotCore
 import SwiftUI
@@ -11,6 +12,10 @@ public struct SettingsView: View {
     @State private var showStorageDetails = false
     @State private var didRefreshSchedule = false
     @State private var refreshResetTask: Task<Void, Never>?
+    #if os(macOS)
+    @State private var launchAtLoginStatus: SMAppService.Status = SMAppService.mainApp.status
+    @State private var launchAtLoginError: String?
+    #endif
 
     private static let gapOptionsMinutes: [Int] = [30, 60, 90, 120, 180, 240, 360]
 
@@ -21,6 +26,9 @@ public struct SettingsView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                #if os(macOS)
+                generalSection
+                #endif
                 promptsSection
                 scheduleSection
                 customPromptsSection
@@ -34,10 +42,101 @@ public struct SettingsView: View {
         }
         .background(JotTheme.canvas.ignoresSafeArea())
         .navigationTitle("Settings")
+        .onAppear {
+            #if os(macOS)
+            launchAtLoginStatus = SMAppService.mainApp.status
+            #endif
+        }
+        #if os(macOS)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            launchAtLoginStatus = SMAppService.mainApp.status
+        }
+        #endif
         .onDisappear {
             refreshResetTask?.cancel()
         }
     }
+
+    #if os(macOS)
+    private var generalSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            JotSectionLabel("General")
+                .padding(.horizontal, 6)
+
+            VStack(spacing: 0) {
+                settingsIconRow("Start at Login", icon: "power", iconColor: JotTheme.accent) {
+                    Toggle("", isOn: Binding(
+                        get: {
+                            launchAtLoginStatus == .enabled || launchAtLoginStatus == .requiresApproval
+                        },
+                        set: { newValue in
+                            setLaunchAtLogin(enabled: newValue)
+                        }
+                    ))
+                    .labelsHidden()
+                    .tint(JotTheme.accent)
+                    .fixedSize()
+                }
+
+                if launchAtLoginStatus == .requiresApproval {
+                    insetDivider
+
+                    Button {
+                        SMAppService.openSystemSettingsLoginItems()
+                    } label: {
+                        HStack(spacing: 12) {
+                            settingsIconTile("gearshape.fill", color: JotTheme.textSecondary)
+                            Text("Open Login Items Settings")
+                                .font(.system(size: 15, weight: .medium))
+                                .foregroundStyle(JotTheme.accent)
+                            Spacer()
+                            Image(systemName: "arrow.up.forward")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(JotTheme.textTertiary)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .frame(minHeight: 46)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .jotCard(padding: 0, cornerRadius: 16)
+
+            if let launchAtLoginError {
+                Text(launchAtLoginError)
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(JotTheme.recording)
+                    .padding(.horizontal, 8)
+            } else if launchAtLoginStatus == .requiresApproval {
+                Text("Approve Jot in System Settings > General > Login Items & Extensions to finish enabling this.")
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(JotTheme.textSecondary)
+                    .padding(.horizontal, 8)
+            } else {
+                Text("Starts Jot automatically in the menu bar when you sign in to your Mac.")
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(JotTheme.textSecondary)
+                    .padding(.horizontal, 8)
+            }
+        }
+    }
+
+    private func setLaunchAtLogin(enabled: Bool) {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+            launchAtLoginError = nil
+        } catch {
+            launchAtLoginError = error.localizedDescription
+        }
+        launchAtLoginStatus = SMAppService.mainApp.status
+    }
+    #endif
 
     private var promptsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
