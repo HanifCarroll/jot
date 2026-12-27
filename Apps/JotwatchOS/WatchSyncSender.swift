@@ -168,26 +168,18 @@ final class WatchSyncSender: NSObject, WCSessionDelegate {
             return
         }
         lastHistoryRequestAt = now
-        session.sendMessage(
-            ["type": "request_sync"],
-            replyHandler: { _ in },
-            errorHandler: { error in
-                Logger(subsystem: "com.hanifcarroll.jot", category: "WatchSync")
-                    .notice("request_sync failed: \(error.localizedDescription, privacy: .public)")
-            }
-        )
+        Self.sendCompanionMessage(type: "request_sync")
     }
 
     func scheduleBackgroundRefreshIfNeeded() {
         refreshPendingState()
         guard pendingCount > 0 else { return }
         let preferredDate = Date().addingTimeInterval(5 * 60)
-        WKApplication.shared().scheduleBackgroundRefresh(withPreferredDate: preferredDate, userInfo: nil) { error in
-            if let error {
-                Logger(subsystem: "com.hanifcarroll.jot", category: "WatchSync")
-                    .error("scheduleBackgroundRefresh failed: \(error.localizedDescription, privacy: .public)")
-            }
-        }
+        WKApplication.shared().scheduleBackgroundRefresh(
+            withPreferredDate: preferredDate,
+            userInfo: nil,
+            scheduledCompletion: Self.makeBackgroundRefreshCompletion()
+        )
     }
 
     func handleBackgroundRefresh() async {
@@ -286,14 +278,27 @@ final class WatchSyncSender: NSObject, WCSessionDelegate {
             return
         }
         lastWakePingAt = now
-        session.sendMessage(
-            ["type": "wake_sync"],
+        Self.sendCompanionMessage(type: "wake_sync")
+    }
+
+    private nonisolated static func sendCompanionMessage(type messageType: String) {
+        WCSession.default.sendMessage(
+            ["type": messageType],
             replyHandler: { _ in },
             errorHandler: { error in
                 Logger(subsystem: "com.hanifcarroll.jot", category: "WatchSync")
-                    .notice("wake_sync ping failed: \(error.localizedDescription, privacy: .public)")
+                    .notice("\(messageType, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
             }
         )
+    }
+
+    private nonisolated static func makeBackgroundRefreshCompletion() -> (Error?) -> Void {
+        { error in
+            if let error {
+                Logger(subsystem: "com.hanifcarroll.jot", category: "WatchSync")
+                    .error("scheduleBackgroundRefresh failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
     }
 
     private func sendPendingItem(capture: Capture, audioURL: URL) {
